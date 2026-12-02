@@ -339,7 +339,7 @@ const initialSampleActions = '2 to 10 tracks';
 			</div>
 			<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
 				{
-					relatedTools.map((tool) => (
+					relatedTools.slice(0, 5).map((tool) => (
 						<a
 							href={tool.href}
 							class="block rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-1.5 hover:border-sky-300 hover:bg-sky-50/60 transition-colors min-w-0"
@@ -347,10 +347,6 @@ const initialSampleActions = '2 to 10 tracks';
 							<span class="block text-sm font-semibold text-slate-950 break-words">
 								{tool.title}
 							</span>
-							<span class="block text-xs text-slate-600 leading-relaxed break-words">
-								{tool.detail}
-							</span>
-							<span class="block font-mono text-[11px] text-sky-700 break-all">{tool.href}</span>
 						</a>
 					))
 				}

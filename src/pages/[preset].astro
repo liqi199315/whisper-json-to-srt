@@ -4,12 +4,9 @@ import ConverterWorkbench from '../components/ConverterWorkbench.astro';
 import { convertAsrJson } from '../lib/subtitle-engine';
 import { SAMPLE_PAYLOADS } from '../lib/sample-payloads';
 import {
-	FORMAT_FIELD_CARDS,
-	HOW_IT_WORKS_STEPS,
 	ROUTE_PRESETS,
 	WORKFLOW_LINK_CARDS,
 } from '../lib/route-presets';
-import { UTILITY_TOOL_LINKS } from '../lib/utility-tools';
 import type { ToolRoutePreset } from '../lib/types';
 
 export function getStaticPaths() {
@@ -24,6 +21,68 @@ interface Props {
 }
 
 const { preset } = Astro.props;
+
+const relatedSlugs: Record<string, string[]> = {
+ 'whisper-verbose-json-to-srt': ['', 'faster-whisper-srt', 'whisper-json-missing-word-timestamps', 'whisper-json-to-vtt', 'whisper-cpp-json-to-srt'],
+ 'whisper-json-to-vtt': ['', 'whisper-verbose-json-to-srt', 'short-video-caption-splitter', 'broadcast-subtitle-qc-standards', 'whisper-json-missing-word-timestamps'],
+ 'whisperx-diarized-json-to-srt': ['', 'gpt-4o-transcribe-diarize-srt', 'deepgram-json-to-srt', 'assemblyai-json-to-srt', 'whisper-json-missing-word-timestamps'],
+ 'whisper-cpp-json-to-srt': ['', 'faster-whisper-srt', 'whisper-verbose-json-to-srt', 'whisper-hallucination-timestamp-desync', 'whisper-overlapping-out-of-order-cues'],
+ 'short-video-caption-splitter': ['', 'capcut-json-to-srt', 'whisper-json-to-vtt', 'premiere-pro-srt-import', 'broadcast-subtitle-qc-standards'],
+ 'faster-whisper-srt': ['', 'whisper-verbose-json-to-srt', 'whisper-cpp-json-to-srt', 'whisper-json-missing-word-timestamps', 'whisper-hallucination-timestamp-desync'],
+ 'premiere-pro-srt-import': ['', 'davinci-resolve-subtitle-import-error', 'broadcast-subtitle-qc-standards', 'short-video-caption-splitter', 'whisper-overlapping-out-of-order-cues'],
+ 'capcut-json-to-srt': ['', 'short-video-caption-splitter', 'premiere-pro-srt-import', 'whisper-verbose-json-to-srt', 'whisper-json-to-vtt'],
+ 'gpt-4o-transcribe-diarize-srt': ['', 'whisperx-diarized-json-to-srt', 'deepgram-json-to-srt', 'assemblyai-json-to-srt', 'whisper-json-missing-word-timestamps'],
+ 'deepgram-json-to-srt': ['', 'assemblyai-json-to-srt', 'aws-transcribe-json-to-srt', 'whisperx-diarized-json-to-srt', 'gpt-4o-transcribe-diarize-srt'],
+ 'assemblyai-json-to-srt': ['', 'deepgram-json-to-srt', 'aws-transcribe-json-to-srt', 'elevenlabs-scribe-json-to-srt', 'whisperx-diarized-json-to-srt'],
+ 'broadcast-subtitle-qc-standards': ['', 'premiere-pro-srt-import', 'davinci-resolve-subtitle-import-error', 'whisper-overlapping-out-of-order-cues', 'short-video-caption-splitter'],
+ 'elevenlabs-scribe-json-to-srt': ['', 'assemblyai-json-to-srt', 'deepgram-json-to-srt', 'aws-transcribe-json-to-srt', 'whisperx-diarized-json-to-srt'],
+ 'aws-transcribe-json-to-srt': ['', 'assemblyai-json-to-srt', 'deepgram-json-to-srt', 'elevenlabs-scribe-json-to-srt', 'whisperx-diarized-json-to-srt'],
+ 'davinci-resolve-subtitle-import-error': ['', 'premiere-pro-srt-import', 'broadcast-subtitle-qc-standards', 'whisper-overlapping-out-of-order-cues', 'whisper-hallucination-timestamp-desync'],
+ 'whisper-hallucination-timestamp-desync': ['', 'whisper-verbose-json-to-srt', 'faster-whisper-srt', 'whisper-json-missing-word-timestamps', 'whisper-overlapping-out-of-order-cues'],
+ 'whisper-json-missing-word-timestamps': ['', 'whisper-verbose-json-to-srt', 'faster-whisper-srt', 'whisperx-diarized-json-to-srt', 'whisper-hallucination-timestamp-desync'],
+ 'whisper-overlapping-out-of-order-cues': ['', 'broadcast-subtitle-qc-standards', 'davinci-resolve-subtitle-import-error', 'premiere-pro-srt-import', 'whisper-hallucination-timestamp-desync'],
+};
+const related = (relatedSlugs[preset.slug] ?? []).map((slug) => {
+ const card = WORKFLOW_LINK_CARDS.find((item) => item.slug === slug);
+ if (!card) throw new Error(`Missing related workflow: ${slug}`);
+ return card;
+});
+
+
+const checks: Record<string, { heading: string; points: string[] }> = {
+ 'assemblyai-json-to-srt': { heading: 'Check an AssemblyAI export', points: [
+  'An utterance start of 1200 means 1.2 seconds, not 1200 seconds. Compare the first cue against the audio before correcting a perceived delay.',
+  'With speaker labels enabled, inspect the utterances array for speaker values and nested words. Turn off speaker prefixes when the editor expects dialogue without names.',
+  'If utterances are absent, a top-level words array can still supply timing. Keep the original response when revising line breaks, because exported SRT does not retain the full response metadata.',
+  'For an interview, check a change of speaker at the exact turn boundary. A label in a source utterance describes that turn; it does not establish who the person is.' ] },
+ 'aws-transcribe-json-to-srt': { heading: 'Prepare Amazon Transcribe items', points: [
+  'Inspect results.items for pronunciation entries with start_time, end_time and alternatives containing content. These times are strings representing seconds.',
+  'A punctuation entry has text but no independent interval. The normalization example below attaches it to the preceding pronunciation before exporting a timed word list.',
+  'Run the normalization step on the saved job response first, then paste the resulting words into the converter. Check a sentence ending in the preview to make sure punctuation stayed with its word.' ] },
+ 'elevenlabs-scribe-json-to-srt': { heading: 'Inspect Scribe word timing', points: [
+  'Look for words with text, start and end in the saved response. A start of 1.25 represents one and a quarter seconds; verify that values are present before expecting word-level cue boundaries.',
+  'Spacing and punctuation entries may appear alongside spoken words. Review the resulting text around a sentence boundary and compare the first and last word against the recording.',
+  'The built-in sample is a Whisper example, so use your own Scribe response to check compatibility. If its structure is rejected, keep the original and normalize the timed words before conversion.' ] },
+ 'whisper-hallucination-timestamp-desync': { heading: 'Separate drift from repetition', points: [
+  'Compare the first and last cues with the recording. A constant offset at both ends suggests a shifted start; a difference that grows over time requires investigating the source timing or edit.',
+  'Listen around silence when repeated phrases appear. Timeline QC reports timing defects, but it does not determine whether the spoken words are real or remove repeated text.',
+  'Keep an untouched transcript while testing a new transcription. A global offset moves the whole track and cannot correct changing drift or repair individual hallucinated phrases.' ] },
+ 'whisper-verbose-json-to-srt': { heading: 'Inspect the saved response', points: [
+  'Check whether words are top-level or nested under segments. Segment start and end values provide a fallback when individual word times were not saved.',
+  'For segment-only input, intermediate boundaries are estimates, not measured alignments. Compare a long segment with the recording before using its split points for precise edits.',
+  'Retain the original JSON when changing line width. The subtitle export contains cues rather than the confidence and language metadata in the source response.' ] },
+ 'whisper-json-to-vtt': { heading: 'Test the browser track', points: [
+  'Open the exported file as text and confirm WEBVTT is followed by a blank line. Cue timestamps use a period before milliseconds, such as 00:00:01.250.',
+  'Attach the file to the video with a track element and a language label. If the file is hosted on a different origin, check the response CORS headers and text/vtt content type.',
+  'A successful download does not prove the player loaded the track. Test the caption menu and seek across several cues in the target browser.' ] },
+ 'premiere-pro-srt-import': { heading: 'Check a Premiere import', points: ['After importing, compare the sequence start with the first subtitle cue. A file timed against an untrimmed recording can start late in a sequence cut from the middle.', 'If text appears as broken characters, inspect the file encoding before changing timestamps. Re-export as UTF-8 and try the import again.', 'Review a cue spanning a cut in the timeline and adjust its placement to match the picture. A valid SRT alone cannot verify the edit.'] },
+ 'broadcast-subtitle-qc-standards': { heading: 'Review beyond automatic checks', points: [
+  'Set the line width to the delivery specification for the actual language and client. A preset is a starting point, not proof that every platform requirement has been met.',
+  'Use the reading speed display to find dense cues, then listen and revise wording or duration where appropriate. A single numeric warning threshold cannot represent every audience.',
+  'Timeline QC identifies invalid times and overlaps. It cannot inspect shot changes, visual placement or whether the dialogue is accurate, so review those against the picture.' ] },
+};
+const check = checks[preset.slug];
+
 const guideSample = SAMPLE_PAYLOADS[preset.defaultSampleId];
 const guideExport = preset.guides?.length
 	? convertAsrJson(guideSample.json, preset.defaultOptions)
@@ -97,11 +156,7 @@ const guideExport = preset.guides?.length
 					<h2 id="expected-output-heading" class="text-lg sm:text-xl font-bold text-slate-950">
 						SRT this sample exports before you edit the controls
 					</h2>
-					<p class="text-sm text-slate-700 leading-relaxed">
-						Generated in the page build from {guideSample.filename} with the preset line width,
-						speaker switch, and format. The same text is already in the output box. Copy or
-						download it to record a subtitle_export, or change a control and export again.
-					</p>
+
 				</div>
 				<pre
 					data-testid="expected-srt"
@@ -111,37 +166,10 @@ const guideExport = preset.guides?.length
 		)
 	}
 
-	<section aria-labelledby="how-it-works-heading" class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs space-y-5">
-		<div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
-			<div class="space-y-1">
-				<p class="text-xs font-mono font-semibold uppercase tracking-wider text-sky-700">
-					Browser-Local Pipeline
-				</p>
-				<h2 id="how-it-works-heading" class="text-lg sm:text-xl font-bold text-slate-950">
-					How It Works in 3 Steps
-				</h2>
-			</div>
-			<p class="text-xs sm:text-sm text-slate-600">
-				Pre-tuned for {preset.navLabel} with instant client-side conversion and zero file size caps.
-			</p>
-		</div>
-
-		<ol class="grid grid-cols-1 md:grid-cols-3 gap-4">
-			{
-				HOW_IT_WORKS_STEPS.map((item) => (
-					<li class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-2.5">
-						<div class="flex items-center gap-2.5">
-							<span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-900 font-mono text-xs font-bold text-sky-400">
-								{item.step}
-							</span>
-							<h3 class="text-sm sm:text-base font-bold text-slate-950">{item.title}</h3>
-						</div>
-						<p class="text-xs sm:text-sm text-slate-600 leading-relaxed">{item.detail}</p>
-					</li>
-				))
-			}
-		</ol>
-	</section>
+	{check && <section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs space-y-3">
+		<h2 class="text-lg font-bold text-slate-950">{check.heading}</h2>
+		<ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-700">{check.points.map((point) => <li>{point}</li>)}</ul>
+	</section>}
 
 	<section aria-labelledby="schema-notes-heading" class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs space-y-5">
 		<div class="space-y-1">
@@ -152,7 +180,7 @@ const guideExport = preset.guides?.length
 				JSON Schema Notes &amp; Format Field Reference for {preset.navLabel}
 			</h2>
 			<p class="text-sm text-slate-600">
-				Detailed parser behavior for this workflow alongside field references for every supported speech-to-text JSON dialect.
+				Field mapping and timing behavior for this workflow.
 			</p>
 		</div>
 
@@ -165,136 +193,13 @@ const guideExport = preset.guides?.length
 			</ul>
 		</div>
 
-		<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-			{
-				FORMAT_FIELD_CARDS.map((card) => (
-					<article class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 sm:p-5 flex flex-col justify-between gap-3">
-						<div class="space-y-2.5">
-							<div class="flex flex-wrap items-center justify-between gap-2">
-								<span class="rounded-md bg-slate-900 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-300">
-									{card.tag}
-								</span>
-								<span class="font-mono text-[11px] text-slate-500">{card.timingUnit}</span>
-							</div>
-							<h3 class="text-sm sm:text-base font-bold text-slate-950">{card.title}</h3>
-							<ul class="space-y-1 rounded-lg border border-slate-200/90 bg-white p-2.5 font-mono text-[11px] text-slate-800">
-								{card.keyPaths.map((keyPath) => (
-									<li class="break-words">{keyPath}</li>
-								))}
-							</ul>
-						</div>
-						<p class="text-xs text-slate-600 leading-relaxed">{card.behaviorNote}</p>
-					</article>
-				))
-			}
-		</div>
 	</section>
 
-	<section aria-labelledby="related-workflows-heading" class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs space-y-5">
-		<div class="space-y-1">
-			<p class="text-xs font-mono font-semibold uppercase tracking-wider text-sky-700">
-				Internal Subtitle Tool Matrix
-			</p>
-			<h2 id="related-workflows-heading" class="text-lg sm:text-xl font-bold text-slate-950">
-				Related Subtitle Workflows
-			</h2>
-			<p class="text-sm text-slate-600">
-				Switch between the specialized subtitle converters. Each one preloads a real sample, line width, speaker setting, and export format.
-			</p>
-		</div>
-
-		<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-			{
-				WORKFLOW_LINK_CARDS.map((card) => {
-					const isCurrent = card.slug === preset.slug;
-					return (
-						<a
-							href={card.path}
-							aria-current={isCurrent ? 'page' : undefined}
-							class:list={[
-								'group rounded-xl border p-4 sm:p-5 flex flex-col justify-between gap-3 transition-colors min-h-28',
-								isCurrent
-									? 'border-sky-300 bg-sky-50/50'
-									: 'border-slate-200 bg-white hover:border-sky-400 hover:bg-slate-50/70',
-							]}
-						>
-							<div class="space-y-2">
-								<div class="flex flex-wrap items-center justify-between gap-2">
-									<span class="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
-										{card.badge}
-									</span>
-									{isCurrent && (
-										<span class="text-[11px] font-mono font-semibold text-sky-800">
-											Current view
-										</span>
-									)}
-								</div>
-								<h3 class="text-sm sm:text-base font-bold text-slate-950 group-hover:text-sky-700 transition-colors">
-									{card.anchorText}
-								</h3>
-								<p class="text-xs text-slate-600 leading-relaxed">{card.summary}</p>
-							</div>
-							<div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-								<code class="font-mono text-[11px] text-slate-700">{card.presetConfig}</code>
-								<span class="font-semibold text-sky-700 group-hover:translate-x-0.5 transition-transform">
-									Open tool -&gt;
-								</span>
-							</div>
-						</a>
-					);
-				})
-			}
-		</div>
-	</section>
-
-	<section
-		data-testid="subtitle-utilities"
-		aria-labelledby="subtitle-utilities-heading"
-		class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs space-y-5"
-	>
-		<div class="space-y-1">
-			<p class="text-xs font-mono font-semibold uppercase tracking-wider text-sky-700">
-				Additional Subtitle Utilities
-			</p>
-			<h2 id="subtitle-utilities-heading" class="text-lg sm:text-xl font-bold text-slate-950">
-				Subtitle Utility Tools
-			</h2>
-			<p class="text-sm text-slate-600">
-				Merge, repair, and reverse subtitle files with the same browser-local engine: no
-				uploads, no file size caps, and no accounts.
-			</p>
-		</div>
-
-		<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-			{
-				UTILITY_TOOL_LINKS.map((tool) => (
-					<a
-						href={tool.path}
-						data-testid={`utility-card-${tool.slug}`}
-						class="group rounded-xl border border-slate-200 bg-white p-4 sm:p-5 flex flex-col justify-between gap-3 transition-colors min-h-28 min-w-0 hover:border-sky-400 hover:bg-slate-50/70"
-					>
-						<div class="space-y-2 min-w-0">
-							<div class="flex flex-wrap items-center justify-between gap-2">
-								<span class="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
-									{tool.badge}
-								</span>
-								<span class="font-mono text-[11px] text-slate-500">{tool.shortTag}</span>
-							</div>
-							<h3 class="text-sm sm:text-base font-bold text-slate-950 group-hover:text-sky-700 transition-colors break-words">
-								{tool.anchorText}
-							</h3>
-							<p class="text-xs text-slate-600 leading-relaxed break-words">{tool.summary}</p>
-						</div>
-						<div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-							<code class="font-mono text-[11px] text-slate-700 break-words">{tool.configLabel}</code>
-							<span class="font-semibold text-sky-700 group-hover:translate-x-0.5 transition-transform">
-								Open tool -&gt;
-							</span>
-						</div>
-					</a>
-				))
-			}
-		</div>
+	<section aria-labelledby="related-workflows-heading" class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs space-y-3">
+		<h2 id="related-workflows-heading" class="text-lg font-bold text-slate-950">Related tools</h2>
+		<ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+			{related.map((card) => <li><a class="font-semibold text-sky-800 underline underline-offset-4" href={card.path}>{card.anchorText}</a></li>)}
+		</ul>
 	</section>
 
 	<section aria-labelledby="faq-heading" class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs space-y-5">

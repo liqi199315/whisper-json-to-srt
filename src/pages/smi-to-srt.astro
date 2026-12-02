@@ -301,7 +301,7 @@ const koreanSample = `<SYNC Start=1200><P Class=KRCC>항구의 오래된 산책�
 			</div>
 			<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 min-w-0">
 				{
-					relatedTools.map((tool) => (
+					relatedTools.slice(0, 5).map((tool) => (
 						<a
 							href={tool.href}
 							class="group rounded-xl border border-slate-200 bg-white p-4 flex flex-col gap-1.5 transition-colors hover:border-sky-400 hover:bg-slate-50/70 min-w-0"
@@ -309,8 +309,7 @@ const koreanSample = `<SYNC Start=1200><P Class=KRCC>항구의 오래된 산책�
 							<h3 class="text-sm font-bold text-slate-950 group-hover:text-sky-700 transition-colors break-words">
 								{tool.label}
 							</h3>
-							<p class="text-xs text-slate-600 leading-relaxed break-words">{tool.detail}</p>
-							<span class="mt-1 text-xs font-semibold text-sky-700">Open tool -&gt;</span>
+
 						</a>
 					))
 				}
