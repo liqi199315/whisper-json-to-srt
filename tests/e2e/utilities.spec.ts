@@ -238,9 +238,11 @@ test.describe('Subtitle utility routes', () => {
 		// Browser round-trip: feed the OpenAI verbose_json back into "/" main converter
 		await page.goto('/', { waitUntil: 'networkidle' });
 		await page.getByTestId('json-input').fill(verboseJsonText);
-		const roundTripSrt = await page.getByTestId('subtitle-output').inputValue();
+		const output = page.getByTestId('subtitle-output');
+		// Pasted JSON is debounced; wait for this transcript, not the preloaded sample.
+		await expect.poll(() => output.inputValue()).toContain(verboseParsed.segments[0]!.text.slice(0, 12));
+		const roundTripSrt = await output.inputValue();
 		expect(roundTripSrt).toContain('-->');
-		expect(roundTripSrt).toContain(verboseParsed.segments[0]!.text.slice(0, 12));
 		expect(externalRequests).toEqual([]);
 	});
 
