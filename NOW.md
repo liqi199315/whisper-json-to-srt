@@ -105,3 +105,4 @@
 - 更正：文首「仅本地工作树，未部署」，以及「线上没有 release.json」，与本次核对不符。12-02 去重已在线上。原文保留，不删改。
 - 待授权：这次没有新的部署缺口。27 条 IndexNow 是否在该次部署后补推，本轮未查。Show HN、Reddit、X 仍是站长账号动作，本轮未核验。
 - 证据：本轮 `git rev-parse HEAD`、`git status -sb`；公开 `https://jsontosrt.com/release.json`。线索 `/Volumes/WorkSSD/Scratch/inventory-20261208/s4-独立站.md`。
+- IndexNow：2026-12-08 经站长授权已补推全部 27 条路由（接口返回 HTTP 200，提交前线上密钥文件已核对）；收录效果未核对。覆盖上文「27 条 IndexNow 是否补推本轮未查」。
