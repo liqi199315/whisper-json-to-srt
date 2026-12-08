@@ -1,5 +1,11 @@
 # NOW.md
 
+## 2026-12-08 发布清单路径修复（仅本地提交，未推送、未部署）
+
+- `package.json` 的 `release:manifest`、`release:check` 加上与 contractorfx 相同的相对路径存在性判断，找不到时回退到主仓绝对路径。本地提交 `ff9c327`（main）。
+- 全新会话核验通过：修复前在外盘 worktree 里 `npm run release:manifest` 报 MODULE_NOT_FOUND 且不写文件；修复后退出码 0，写出 27 条路由的 `dist/release.json`。证据在 `/Volumes/WorkSSD/Scratch/100x-faster/indie-sites/verify/evidence-r1/`。
+- 限制：回退用的是本机绝对路径，换机器或换主仓路径仍会失败；建议后续改为从 git 根或环境变量解析。线上 `/release.json` 仍是 `88cf0d3`，`release:check` 会报 `commit_mismatch`，需另行授权部署。
+
 ## 2026-12-02 内容去重（仅本地工作树，未部署）
 
 - 首页保留完整目录；18 个 ASR 子页与 5 个字幕工具页改为 4 至 5 个相关短链接，精简跨页重复说明，并补充重点页面的字段和排错检查。标题与 27 条路由保持不变。
