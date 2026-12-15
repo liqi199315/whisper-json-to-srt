@@ -216,7 +216,7 @@ Comma milliseconds and no byte-order mark let the caption track load.
 		h1: 'CapCut draft JSON to SRT',
 		seoTitle: 'CapCut JSON to SRT | Readable draft_content.json Caption Export',
 		metaDescription:
-			'Export SRT from a plain-text CapCut or Jianying draft_content.json. Encrypted 6.0+ and template project files cannot be read.',
+			'Convert a plain-text CapCut or Jianying draft_content.json or macOS draft_info.json to SRT, VTT, or TXT in your browser. Free, zero upload, and no file size limit.',
 		primaryKeyword: 'capcut json to srt',
 		heroSummary:
 			'Read caption text and microsecond timeline ranges from a plain-text CapCut or Jianying project file and download SRT in the browser. CapCut and Jianying 6.0+ project files, and template-based drafts, are encrypted. This tool does not decrypt them.',
@@ -256,7 +256,7 @@ Comma milliseconds and no byte-order mark let the caption track load.
 				kicker: 'Where the file lives',
 				heading: 'Copy draft_content.json or draft_info.json, then drop it here',
 				paragraphs: [
-					'On Windows paste %LOCALAPPDATA%\\CapCut\\User Data\\Projects\\com.lveditor.draft into File Explorer. Each project is its own folder, and the caption file is draft_content.json. On macOS the same drafts live in ~/Movies/CapCut/User Data/Projects/com.lveditor.draft, and the caption file is often named draft_info.json.',
+					'On Windows press Win + R, paste %LOCALAPPDATA%\\CapCut\\User Data\\Projects\\com.lveditor.draft, and press Enter. Each project is its own folder, and the caption file is draft_content.json. On macOS open ~/Movies/CapCut/User Data/Projects/com.lveditor.draft first, and check ~/Library/Application Support/CapCut/User Data/Projects/com.lveditor.draft when the project lives in the newer App Support location. The caption file on macOS is often named draft_info.json.',
 					'Mobile projects stay on the phone. Open or sync the project in CapCut desktop, then copy the desktop JSON. Do not drop draft_meta_info.json. It lists the project name and media, not the caption cues.',
 				],
 				code: {
@@ -1054,7 +1054,7 @@ normalize_aws_transcribe("aws_job_output.json", "normalized_for_srt.json")
 		primaryKeyword: 'whisper hallucination timestamp desync',
 		heroSummary:
 			'Diagnose and fix Whisper subtitle timestamp desynchronization, repetitive hallucination loops, and silent drift. Understand decoder attention degradation and use automated timeline QC to isolate and repair damaged subtitle cues.',
-		defaultSampleId: 'openai-verbose-json',
+		defaultSampleId: 'whisper-hallucination-sample',
 		defaultOptions: {
 			format: 'srt',
 			maxCharsPerLine: 42,
@@ -1065,10 +1065,10 @@ normalize_aws_transcribe("aws_job_output.json", "normalized_for_srt.json")
 			includeSpeakerPrefix: false,
 		},
 		schemaNotes: [
-			'Detects common Whisper failure modes including repetitive text loops and runaway timestamp offsets.',
-			'Identifies anomalous cue durations and unrepresentable timing values using client-side timeline QC.',
-			'Enables visual inspection of suspect segments before exporting finalized SubRip or WebVTT files.',
-			'Provides recommended Whisper inference parameter configurations to suppress hallucinations at the source.',
+			'The loaded sample repeats "Thank you for watching." three times and includes overlapping, reversed-range, and zero-duration timing defects so Timeline QC reports warnings as soon as the page opens.',
+			'Identifies anomalous cue durations and unrepresentable timing values using client-side timeline QC while keeping the source timing unchanged for review.',
+			'The JSON input box on the left is editable and the SubRip preview on the right is read-only. Delete or fix repeated segments in the JSON input, or edit the exported .srt file.',
+			'Provides a faster-whisper anti-hallucination configuration with VAD plus notes on when to switch to WhisperX wav2vec2 forced alignment.',
 		],
 		guides: [
 			{
@@ -1080,23 +1080,30 @@ normalize_aws_transcribe("aws_job_output.json", "normalized_for_srt.json")
 					'Under these conditions, the decoder attention mechanism often collapses, repeating the same phrase (such as "Thank you for watching" or "Subtitles by...") dozens of times while timestamp counters advance uncontrollably into the future.',
 				],
 				code: {
-					label: 'whisper_anti_hallucination_params.py',
-					source: `import whisper
+					label: 'faster_whisper_anti_hallucination.py',
+					source: `from faster_whisper import WhisperModel
 
-model = whisper.load_model("medium")
+model = WhisperModel("medium", device="cpu", compute_type="int8")
 
-# Recommended hyperparameters to suppress silent hallucinations and repetition loops
-result = model.transcribe(
+segments, info = model.transcribe(
     "difficult_audio.mp3",
     word_timestamps=True,
-    condition_on_previous_text=False,  # Prevents error cascading across 30s windows
-    compression_ratio_threshold=2.4,   # Detects and discards repetitive text loops
-    no_speech_threshold=0.6,           # Skips silent segments cleanly
-    logprob_threshold=-1.0,            # Filters low-confidence transcript segments
-    temperature=(0.0, 0.2, 0.4, 0.6),  # Falls back to higher temperature if stuck
+    vad_filter=True,
+    vad_parameters=dict(min_silence_duration_ms=500),
+    condition_on_previous_text=False,
+    compression_ratio_threshold=2.4,
+    no_speech_threshold=0.6,
 )
+
+for segment in segments:
+    print(segment.start, segment.end, segment.text)
 `,
 				},
+				bullets: [
+					'faster-whisper with vad_filter=True and vad_parameters=dict(min_silence_duration_ms=500) removes silent stretches before the decoder sees them, which blocks the most common source of repeated thank-you lines. condition_on_previous_text=False stops one bad window from influencing the next.',
+					'Switch to WhisperX when the wording is already correct but word start and end times drift. WhisperX adds wav2vec2 forced alignment to retime spoken words against the audio waveform, while faster-whisper is the better first choice for preventing hallucinated text at decode time.',
+					'WhisperX does not delete invented sentences on its own. Clean the repeated text first, then use WhisperX when you need tight word-level timestamps for karaoke or fast vertical captions.',
+				],
 			},
 			{
 				id: 'pruning-hallucinated-cues',
@@ -1104,7 +1111,7 @@ result = model.transcribe(
 				heading: 'Isolating and pruning damaged cues with client-side timeline QC',
 				paragraphs: [
 					'When an audio recording already contains hallucination loops, re-running expensive cloud transcription is not always feasible. Our built-in timeline QC engine identifies anomalous cue durations, timestamp inversions, and cue overlaps instantly.',
-					'You can inspect flagged cues in the timeline QC summary, remove repetitive sentences directly in the editable text pane, and export clean, broadcast-ready subtitles with verified reading speed.',
+					'Use the Timeline QC panel to locate flagged timestamps, then delete the repeated hallucinated segments in the JSON input box on the left and let the preview rebuild, or edit the exported .srt file afterwards. The output preview on the right is read-only, so text changes belong in the JSON input, not in the right-hand pane.',
 				],
 				bullets: [
 					'Condition on previous text: Disabling this parameter in Whisper prevents repetitive hallucinations from spreading across audio chunks.',
@@ -1145,7 +1152,7 @@ result = model.transcribe(
 			{
 				question: 'How do I remove hallucinated cues without re-transcribing the whole file?',
 				answer:
-					'Paste your transcript JSON into this converter, locate the flagged cues using the Timeline QC panel, delete or edit the corrupted text lines in the editor, and click Download SRT.',
+					'Paste your transcript JSON into this converter, locate the flagged segments in the Timeline QC panel, delete the repeated hallucinated segments from the JSON input box on the left, and click Download SRT. The output preview on the right is read-only; you can also remove the repeated cues from the downloaded .srt file in a text editor.',
 			},
 			{
 				question: 'Does temperature fallback help prevent Whisper hallucinations?',

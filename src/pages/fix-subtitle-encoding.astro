@@ -122,12 +122,20 @@ const legacyEncodings = [
 		fix: 'Pick Windows-1252 for legacy Western European subtitle files.',
 	},
 ];
+const toolFeatures = [
+	'Inspects raw file bytes with File.arrayBuffer() and scores 11 native TextDecoder candidates such as GBK, Big5, Shift-JIS, and Windows-1251',
+	'Previews mojibake and repaired cues side by side so the correct code page can be confirmed before export',
+	'Exports UTF-8 with or without a BOM and with LF or CRLF line endings through a local Blob download',
+	'Reports timeline QC overlaps, reversed ranges, and zero-duration cues after repair with zero file upload',
+];
 ---
 
 <BaseLayout
 	title="Fix Subtitle Encoding & Mojibake Online | UTF-8 SRT Converter"
 	description="Repair garbled SRT and VTT subtitles from GBK, Big5, Shift-JIS, Windows-1251, or Windows-1256 into clean UTF-8. Runs 100% in your browser with no uploads and exports UTF-8 with optional BOM and CRLF line endings."
 	canonicalPath="/fix-subtitle-encoding/"
+	isToolPage={true}
+	toolFeatures={toolFeatures}
 	faqs={faqs}
 >
 	<section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

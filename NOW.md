@@ -1,5 +1,13 @@
 # NOW.md
 
+## 2026-12-15 SEO 与架构三项优化（本地 worktree 验证通过，未推送未部署）
+
+- 改动 1：`/capcut-json-to-srt/` 保持 `seoTitle` 不变，重写 `metaDescription` 将免费、浏览器本地、零上传、无体积限制置前；`where-file` guide 补充 Windows `Win + R` 与 macOS App Support 第二路径；`[preset].astro` 新增三枚纯前端路径复制按钮（375px 下自动换行且零横向溢出）；`capcut-json-to-srt` 加入 `premiere-pro-srt-import`、`davinci-resolve-subtitle-import-error`、`whisper-verbose-json-to-srt` 的相关推荐并替换最弱关联项。
+- 改动 2：新增 `whisper-hallucination-sample` 故障样本（连续 3 次 `Thank you for watching.`，含 overlap、reversed-range、zero-duration），切换为 `/whisper-hallucination-timestamp-desync/` 的 `defaultSampleId`，首屏 `timeline-qc-summary` 即显示 warning 与 5 warnings / 2 notes；文案改为左侧 JSON 输入框或导出 `.srt` 中删重复段，明确右侧预览只读；guide 代码升级为 `faster-whisper` 的 `vad_filter=True`、`vad_parameters=dict(min_silence_duration_ms=500)`、`condition_on_previous_text=False`、`word_timestamps=True` 配置，并补充与 WhisperX (`wav2vec2`) 强制对齐的切换对比。
+- 改动 3：`BaseLayout.astro` 的 Organization 补充 `sameAs` 与 `email`；仅主预设工具页或显式 `isToolPage` 的 5 个字幕工具页输出 `WebApplication`，信任页 `/about/`、`/privacy/`、`/terms/` 不输出；工具页 `featureList` 按当前 `preset` 动态生成；AdSense 注入改为 `PUBLIC_ENABLE_ADSENSE=true` 显式门控，默认构建不输出 `adsbygoogle.js`，`public/ads.txt` 保留；删除 3 个信任页内联重复 JSON-LD，统一由 `BaseLayout` 输出唯一 `@graph`；`seo-preflight.mjs` 改为信任页要求 `Organization` + `BreadcrumbList` 并禁止 `WebApplication`，校验全站每页恰好 1 个 JSON-LD 块，并校验默认构建无 `adsbygoogle.js`。
+- 实测：`PUBLIC_SITE_URL=https://jsontosrt.com PUBLIC_GA4_MEASUREMENT_ID=G-085WZLBQ8F npm run verify:all` 退出码 0；Vitest 8 文件 185 项通过；Astro 构建 28 页/27 路由；`seo:check` `ok: true`（27 路由、39 必需文件、28 HTML、2489 条内链）；Playwright Chromium 15/15 通过（含新增幻觉页 QC 与 CapCut 复制按钮 375px 断言）。产物核查：3 个信任页各 1 个 JSON-LD 且无 `WebApplication`；幻觉页含新样本与 `.qc` 告警；28 个 HTML 均无 `adsbygoogle.js`；`dist/ads.txt` 存在。
+- 边界：本地 worktree 验证通过，未推送未部署。
+
 ## 2026-12-08 发布清单路径修复（已推送、已部署）
 
 - `package.json` 的 `release:manifest`、`release:check` 加上与 contractorfx 相同的相对路径存在性判断，找不到时回退到主仓绝对路径。本地提交 `ff9c327`（main）。

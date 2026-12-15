@@ -11,6 +11,8 @@ interface Props {
 	canonicalPath?: string;
 	faqs?: RouteFaqItem[];
 	noindex?: boolean;
+	isToolPage?: boolean;
+	toolFeatures?: string[];
 }
 
 const {
@@ -20,6 +22,8 @@ const {
 	canonicalPath,
 	faqs,
 	noindex = false,
+	isToolPage = false,
+	toolFeatures,
 } = Astro.props;
 
 const siteOrigin = (Astro.site?.toString() ?? 'https://jsontosrt.com').replace(/\/$/, '');
@@ -43,6 +47,15 @@ const organizationNode = {
 	name: 'JSON to SRT',
 	url: siteOrigin,
 	logo: `${siteOrigin}/favicon.svg`,
+	email: 'hello@jsontosrt.com',
+	sameAs: ['https://github.com/liqi199315/whisper-json-to-srt'],
+	description:
+		'Independent browser-local subtitle conversion utility for OpenAI Whisper, WhisperX, whisper.cpp, Deepgram Nova, and AssemblyAI JSON transcripts.',
+	contactPoint: {
+		'@type': 'ContactPoint',
+		email: 'hello@jsontosrt.com',
+		contactType: 'technical support',
+	},
 };
 
 const breadcrumbItems =
@@ -76,7 +89,34 @@ const breadcrumbListNode = {
 	itemListElement: breadcrumbItems,
 };
 
-const webApplicationNode = {
+const defaultFeatureList = [
+	'Auto-detects OpenAI Whisper verbose_json, OpenAI diarized_json, WhisperX, whisper.cpp, Deepgram, AssemblyAI, and plain CapCut draft JSON',
+	'Exports SubRip (.srt), WebVTT (.vtt), plain text (.txt), and CSV (.csv) subtitle files',
+	'Configurable max characters per line (8 to 84) and max lines per cue (1 or 2)',
+	'Millisecond timestamp offset shift and optional [SPEAKER_XX] diarization labels',
+	'100% browser-local File.text() processing with zero server upload and support for >5 MB JSON files',
+];
+
+const presetFeatureList = preset
+	? [
+			`${preset.h1} workflows focused on ${preset.primaryKeyword}`,
+			...preset.schemaNotes.slice(0, 3),
+			`Default export is .${preset.defaultOptions.format} with ${preset.defaultOptions.maxCharsPerLine} characters per line and ${preset.defaultOptions.maxLinesPerCue} ${preset.defaultOptions.maxLinesPerCue === 1 ? 'line' : 'lines'} per cue`,
+			'Runs 100% in browser memory with zero server upload and no file size cap',
+	  ]
+	: [];
+
+const resolvedFeatureList =
+	presetFeatureList.length > 0
+		? presetFeatureList
+		: toolFeatures && toolFeatures.length > 0
+			? toolFeatures
+			: defaultFeatureList;
+
+const showWebApplication = Boolean(preset) || isToolPage === true;
+
+const webApplicationNode = showWebApplication
+	? {
 	'@type': 'WebApplication',
 	'@id': `${canonicalUrl}#webapp`,
 	name: preset?.h1 ?? (title ? title.split('|')[0].trim() : pageTitle),
@@ -94,14 +134,9 @@ const webApplicationNode = {
 		price: '0',
 		priceCurrency: 'USD',
 	},
-	featureList: [
-		'Auto-detects OpenAI Whisper verbose_json, OpenAI diarized_json, WhisperX, whisper.cpp, Deepgram, AssemblyAI, and plain CapCut draft JSON',
-		'Exports SubRip (.srt), WebVTT (.vtt), plain text (.txt), and CSV (.csv) subtitle files',
-		'Configurable max characters per line (8 to 84) and max lines per cue (1 or 2)',
-		'Millisecond timestamp offset shift and optional [SPEAKER_XX] diarization labels',
-		'100% browser-local File.text() processing with zero server upload and support for >5 MB JSON files',
-	],
-};
+	featureList: resolvedFeatureList,
+}
+	: null;
 
 const faqPageNode =
 	resolvedFaqs.length > 0
@@ -122,8 +157,10 @@ const faqPageNode =
 const graphNodes: Record<string, unknown>[] = [
 	organizationNode,
 	breadcrumbListNode,
-	webApplicationNode,
 ];
+if (webApplicationNode) {
+	graphNodes.push(webApplicationNode);
+}
 if (faqPageNode) {
 	graphNodes.push(faqPageNode);
 }
@@ -137,6 +174,11 @@ const jsonLdSerialized = JSON.stringify(jsonLdGraph).replace(/</g, '\\u003c');
 const ga4MeasurementId = (import.meta.env.PUBLIC_GA4_MEASUREMENT_ID ?? '').trim();
 const clarityProjectId = (import.meta.env.PUBLIC_CLARITY_PROJECT_ID ?? '').trim();
 const adsenseClientId = 'ca-pub-9938576884024908';
+const enableAdsense = (import.meta.env.PUBLIC_ENABLE_ADSENSE ?? '').trim().toLowerCase() === 'true';
+const adsenseScriptUrl = enableAdsense
+	? 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' +
+		encodeURIComponent(adsenseClientId)
+	: '';
 ---
 
 <!doctype html>
@@ -172,7 +214,7 @@ const adsenseClientId = 'ca-pub-9938576884024908';
 		<meta name="twitter:image" content={ogImageUrl} />
 
 		<script is:inline type="application/ld+json" set:html={jsonLdSerialized} />
-		<script is:inline define:vars={{ ga4MeasurementId, clarityProjectId, adsenseClientId }}>
+		<script is:inline define:vars={{ ga4MeasurementId, clarityProjectId, enableAdsense, adsenseScriptUrl }}>
 			(function () {
 				if (window.__jsonToSrtAnalyticsBootstrap) return;
 				window.__jsonToSrtAnalyticsBootstrap = true;
@@ -308,16 +350,14 @@ const adsenseClientId = 'ca-pub-9938576884024908';
 				const isLiveAdSense =
 					!isLocalHost &&
 					host === 'jsontosrt.com' &&
-					typeof adsenseClientId === 'string' &&
-					/^ca-pub-\d+$/.test(adsenseClientId);
+					typeof adsenseScriptUrl === 'string' &&
+					adsenseScriptUrl.length > 0;
 
-				if (isLiveAdSense) {
+				if (enableAdsense && isLiveAdSense) {
 					const adsenseScript = document.createElement('script');
 					adsenseScript.async = true;
 					adsenseScript.crossOrigin = 'anonymous';
-					adsenseScript.src =
-						'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' +
-						encodeURIComponent(adsenseClientId);
+					adsenseScript.src = adsenseScriptUrl;
 					document.head.appendChild(adsenseScript);
 				}
 			})();

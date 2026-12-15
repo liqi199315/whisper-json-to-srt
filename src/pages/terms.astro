@@ -1,45 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const siteOrigin = (
-	Astro.site?.toString() ??
-	import.meta.env.PUBLIC_SITE_URL ??
-	'https://jsontosrt.com'
-).replace(/\/$/, '');
-const canonicalUrl = `${siteOrigin}/terms/`;
-
-const jsonLdGraph = {
-	'@context': 'https://schema.org',
-	'@graph': [
-		{
-			'@type': 'Organization',
-			'@id': `${siteOrigin}/#organization`,
-			name: 'JSON to SRT',
-			url: `${siteOrigin}/`,
-			email: 'hello@jsontosrt.com',
-		},
-		{
-			'@type': 'BreadcrumbList',
-			'@id': `${canonicalUrl}#breadcrumb`,
-			itemListElement: [
-				{
-					'@type': 'ListItem',
-					position: 1,
-					name: 'JSON to SRT Converter',
-					item: `${siteOrigin}/`,
-				},
-				{
-					'@type': 'ListItem',
-					position: 2,
-					name: 'Terms of Use',
-					item: canonicalUrl,
-				},
-			],
-		},
-	],
-};
-
-const jsonLdSerialized = JSON.stringify(jsonLdGraph).replace(/</g, '\\u003c');
 ---
 
 <BaseLayout
@@ -48,8 +9,6 @@ const jsonLdSerialized = JSON.stringify(jsonLdGraph).replace(/</g, '\\u003c');
 	canonicalPath="/terms/"
 >
 	<article class="max-w-4xl mx-auto space-y-8">
-		<script is:inline type="application/ld+json" set:html={jsonLdSerialized} />
-
 		<header class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-4">
 			<div class="inline-flex flex-wrap items-center gap-2 rounded-full bg-slate-100 border border-slate-200 px-3 py-1 text-xs font-medium text-slate-800">
 				<span>Last Updated: November 12, 2026</span>

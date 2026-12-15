@@ -84,12 +84,20 @@ Ferry horn sounds across the harbor.
 2
 00:00:04,200 --> 00:00:06,700
 Deckhands coil the wet ropes.`;
+const toolFeatures = [
+	'Converts TTML and DFXP XML captions plus SBV, LRC, ASS, SSA, SRT, and WebVTT text into SubRip or WebVTT',
+	'Resolves clock, frame at ttp:frameRate, and tick at ttp:tickRate timestamps with millisecond offset and line reflow controls',
+	'Skips unreadable or untimed caption elements and reports parser warnings in the status banner',
+	'Processes subtitle text locally in browser RAM with zero upload, no file size cap, and downloadable timeline QC reports',
+];
 ---
 
 <BaseLayout
 	title="TTML / DFXP to SRT & VTT Converter | Browser-Local Subtitle Tool"
 	description="Convert TTML, DFXP, SAMI, SBV, LRC, and ASS subtitle text into SRT or VTT files inside your browser. Frame rate, tick rate, and millisecond offsets are resolved locally with zero upload."
 	canonicalPath="/ttml-to-srt/"
+	isToolPage={true}
+	toolFeatures={toolFeatures}
 	faqs={faqs}
 >
 	<div class="space-y-8 min-w-0">

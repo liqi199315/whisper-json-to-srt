@@ -495,7 +495,7 @@ test.describe('Whisper JSON to SRT converter journeys', () => {
 			{
 				path: '/whisper-hallucination-timestamp-desync/',
 				status: /OpenAI Whisper verbose_json/,
-				output: /Welcome/,
+				output: /Thank you for watching\./,
 			},
 			{
 				path: '/whisper-json-missing-word-timestamps/',
@@ -537,5 +537,29 @@ test.describe('Whisper JSON to SRT converter journeys', () => {
 			const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
 			expect(scrollWidth).toBeLessThanOrEqual(375);
 		}
+	});
+
+	test('hallucination route loads the defect sample with visible timeline QC warnings', async ({ page }) => {
+		await page.goto('/whisper-hallucination-timestamp-desync/');
+		await expect(page.getByTestId('status-banner')).toHaveAttribute('data-status', 'ok');
+		const qcSummary = page.getByTestId('timeline-qc-summary');
+		await expect(qcSummary).toHaveAttribute('data-qc-state', 'warning');
+		await expect(qcSummary.getByTestId('timeline-qc-summary-text')).toContainText('Timeline QC:');
+		await expect(page.getByTestId('timeline-qc-issues')).toContainText('[overlap]');
+		await expect(page.getByTestId('timeline-qc-issues')).toContainText('[reversed-range]');
+		const output = await readOutputText(page.getByTestId('subtitle-output'));
+		expect(output).toContain('Thank you for watching.');
+		await expect(page.getByTestId('subtitle-output')).toHaveAttribute('readonly', '');
+	});
+
+	test('capcut route renders copy path buttons with zero overflow at 375px', async ({ page }) => {
+		await page.setViewportSize({ width: 375, height: 812 });
+		await page.goto('/capcut-json-to-srt/');
+		await expect(page.getByTestId('capcut-path-helper')).toBeVisible();
+		await expect(page.getByTestId('capcut-copy-windows')).toContainText('Copy Windows path');
+		await expect(page.getByTestId('capcut-copy-macos-movies')).toContainText('Copy macOS Movies path');
+		await expect(page.getByTestId('capcut-copy-macos-app-support')).toContainText('Copy macOS App Support path');
+		const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+		expect(scrollWidth).toBeLessThanOrEqual(375);
 	});
 });

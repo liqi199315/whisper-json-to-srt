@@ -13,7 +13,8 @@ export type SampleId =
 	| 'premiere-source-json'
 	| 'deepgram-utterances'
 	| 'whisper-missing-word-timestamps'
-	| 'whisper-overlapping-cues';
+	| 'whisper-overlapping-cues'
+	| 'whisper-hallucination-sample';
 
 export type OutputFormat = 'srt' | 'vtt' | 'txt' | 'csv';
 

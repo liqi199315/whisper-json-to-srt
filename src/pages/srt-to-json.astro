@@ -119,12 +119,20 @@ const SCHEMA_ROWS: SchemaComparisonRow[] = [
 		generic: 'Custom scripts and internal catalogs',
 	},
 ];
+const toolFeatures = [
+	'Converts local SRT, WebVTT, and ASS subtitle files into OpenAI verbose_json, Deepgram utterances, or generic timestamped JSON',
+	'Extracts bracketed, bare, WebVTT voice span, and ASS actor speaker labels into the matching schema field',
+	'Supports seconds or integer milliseconds in the generic schema for round-trip JSON to SRT to JSON workflows',
+	'Runs File.text() parsing and JSON Blob export in browser memory with zero upload and Timeline QC before export',
+];
 ---
 
 <BaseLayout
 	title={PAGE_TITLE}
 	description={PAGE_DESCRIPTION}
 	canonicalPath="/srt-to-json/"
+	isToolPage={true}
+	toolFeatures={toolFeatures}
 	faqs={faqs}
 >
 	<div class="space-y-8 sm:space-y-10 min-w-0">

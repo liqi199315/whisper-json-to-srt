@@ -157,19 +157,22 @@ const ROUTE_DEFINITIONS = [
 		route: '/about/',
 		file: 'about/index.html',
 		kind: 'trust',
-		requiredAnySchemas: ['Organization', 'BreadcrumbList', 'WebApplication'],
+		requiredAllSchemas: ['Organization', 'BreadcrumbList'],
+		forbiddenSchemas: ['WebApplication'],
 	},
 	{
 		route: '/privacy/',
 		file: 'privacy/index.html',
 		kind: 'trust',
-		requiredAnySchemas: ['Organization', 'BreadcrumbList', 'WebApplication'],
+		requiredAllSchemas: ['Organization', 'BreadcrumbList'],
+		forbiddenSchemas: ['WebApplication'],
 	},
 	{
 		route: '/terms/',
 		file: 'terms/index.html',
 		kind: 'trust',
-		requiredAnySchemas: ['Organization', 'BreadcrumbList', 'WebApplication'],
+		requiredAllSchemas: ['Organization', 'BreadcrumbList'],
+		forbiddenSchemas: ['WebApplication'],
 	},
 ];
 
@@ -567,9 +570,12 @@ export function inspectDist(distDir, options = {}) {
 		const ldScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(
 			(m) => (parseAttributes(m[1]).type ?? '').toLowerCase() === 'application/ld+json',
 		);
-		if (ldScripts.length === 0) {
-			errors.push(`${routeEntry.file}: missing <script type="application/ld+json">`);
-		} else {
+		if (ldScripts.length !== 1) {
+			errors.push(
+				`${routeEntry.file}: expected exactly 1 <script type="application/ld+json">, found ${ldScripts.length}`,
+			);
+		}
+		if (ldScripts.length > 0) {
 			const schemaTypes = new Set();
 			for (const block of ldScripts) {
 				try {
@@ -585,6 +591,16 @@ export function inspectDist(distDir, options = {}) {
 				for (const requiredType of routeEntry.requiredAllSchemas) {
 					if (!schemaTypes.has(requiredType)) {
 						errors.push(`${routeEntry.file}: JSON-LD missing required @type "${requiredType}"`);
+					}
+				}
+			}
+
+			if (Array.isArray(routeEntry.forbiddenSchemas)) {
+				for (const forbiddenType of routeEntry.forbiddenSchemas) {
+					if (schemaTypes.has(forbiddenType)) {
+						errors.push(
+							`${routeEntry.file}: JSON-LD must not include @type "${forbiddenType}"`,
+						);
 					}
 				}
 			}
@@ -605,10 +621,19 @@ export function inspectDist(distDir, options = {}) {
 	const htmlFiles = walkHtmlFiles(distDir);
 	let internalLinksChecked = 0;
 
+	const adsenseExplicitlyEnabled =
+		(process.env.PUBLIC_ENABLE_ADSENSE ?? '').trim().toLowerCase() === 'true';
+
 	for (const relFile of htmlFiles) {
 		const absPath = path.join(distDir, relFile);
 		const html = readFileSync(absPath, 'utf8');
 		inspectHtmlForbiddenTokens(html, `dist/${relFile}`, errors);
+
+		if (!adsenseExplicitlyEnabled && /adsbygoogle\.js/i.test(html)) {
+			errors.push(
+				`dist/${relFile}: contains adsbygoogle.js injection while PUBLIC_ENABLE_ADSENSE is not true`,
+			);
+		}
 
 		const cleanHtml = stripScriptsStylesAndComments(html);
 		for (const anchorMatch of cleanHtml.matchAll(/<a\b([^>]*)>/gi)) {

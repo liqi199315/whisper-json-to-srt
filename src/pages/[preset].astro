@@ -23,13 +23,13 @@ interface Props {
 const { preset } = Astro.props;
 
 const relatedSlugs: Record<string, string[]> = {
- 'whisper-verbose-json-to-srt': ['', 'faster-whisper-srt', 'whisper-json-missing-word-timestamps', 'whisper-json-to-vtt', 'whisper-cpp-json-to-srt'],
+ 'whisper-verbose-json-to-srt': ['', 'faster-whisper-srt', 'whisper-json-missing-word-timestamps', 'whisper-json-to-vtt', 'capcut-json-to-srt'],
  'whisper-json-to-vtt': ['', 'whisper-verbose-json-to-srt', 'short-video-caption-splitter', 'broadcast-subtitle-qc-standards', 'whisper-json-missing-word-timestamps'],
  'whisperx-diarized-json-to-srt': ['', 'gpt-4o-transcribe-diarize-srt', 'deepgram-json-to-srt', 'assemblyai-json-to-srt', 'whisper-json-missing-word-timestamps'],
  'whisper-cpp-json-to-srt': ['', 'faster-whisper-srt', 'whisper-verbose-json-to-srt', 'whisper-hallucination-timestamp-desync', 'whisper-overlapping-out-of-order-cues'],
  'short-video-caption-splitter': ['', 'capcut-json-to-srt', 'whisper-json-to-vtt', 'premiere-pro-srt-import', 'broadcast-subtitle-qc-standards'],
  'faster-whisper-srt': ['', 'whisper-verbose-json-to-srt', 'whisper-cpp-json-to-srt', 'whisper-json-missing-word-timestamps', 'whisper-hallucination-timestamp-desync'],
- 'premiere-pro-srt-import': ['', 'davinci-resolve-subtitle-import-error', 'broadcast-subtitle-qc-standards', 'short-video-caption-splitter', 'whisper-overlapping-out-of-order-cues'],
+ 'premiere-pro-srt-import': ['', 'davinci-resolve-subtitle-import-error', 'broadcast-subtitle-qc-standards', 'short-video-caption-splitter', 'capcut-json-to-srt'],
  'capcut-json-to-srt': ['', 'short-video-caption-splitter', 'premiere-pro-srt-import', 'whisper-verbose-json-to-srt', 'whisper-json-to-vtt'],
  'gpt-4o-transcribe-diarize-srt': ['', 'whisperx-diarized-json-to-srt', 'deepgram-json-to-srt', 'assemblyai-json-to-srt', 'whisper-json-missing-word-timestamps'],
  'deepgram-json-to-srt': ['', 'assemblyai-json-to-srt', 'aws-transcribe-json-to-srt', 'whisperx-diarized-json-to-srt', 'gpt-4o-transcribe-diarize-srt'],
@@ -37,7 +37,7 @@ const relatedSlugs: Record<string, string[]> = {
  'broadcast-subtitle-qc-standards': ['', 'premiere-pro-srt-import', 'davinci-resolve-subtitle-import-error', 'whisper-overlapping-out-of-order-cues', 'short-video-caption-splitter'],
  'elevenlabs-scribe-json-to-srt': ['', 'assemblyai-json-to-srt', 'deepgram-json-to-srt', 'aws-transcribe-json-to-srt', 'whisperx-diarized-json-to-srt'],
  'aws-transcribe-json-to-srt': ['', 'assemblyai-json-to-srt', 'deepgram-json-to-srt', 'elevenlabs-scribe-json-to-srt', 'whisperx-diarized-json-to-srt'],
- 'davinci-resolve-subtitle-import-error': ['', 'premiere-pro-srt-import', 'broadcast-subtitle-qc-standards', 'whisper-overlapping-out-of-order-cues', 'whisper-hallucination-timestamp-desync'],
+ 'davinci-resolve-subtitle-import-error': ['', 'premiere-pro-srt-import', 'broadcast-subtitle-qc-standards', 'whisper-overlapping-out-of-order-cues', 'capcut-json-to-srt'],
  'whisper-hallucination-timestamp-desync': ['', 'whisper-verbose-json-to-srt', 'faster-whisper-srt', 'whisper-json-missing-word-timestamps', 'whisper-overlapping-out-of-order-cues'],
  'whisper-json-missing-word-timestamps': ['', 'whisper-verbose-json-to-srt', 'faster-whisper-srt', 'whisperx-diarized-json-to-srt', 'whisper-hallucination-timestamp-desync'],
  'whisper-overlapping-out-of-order-cues': ['', 'broadcast-subtitle-qc-standards', 'davinci-resolve-subtitle-import-error', 'premiere-pro-srt-import', 'whisper-hallucination-timestamp-desync'],
@@ -48,6 +48,30 @@ const related = (relatedSlugs[preset.slug] ?? []).map((slug) => {
  return card;
 });
 
+
+const capcutPaths = [
+	{
+		id: 'windows',
+		label: 'Windows',
+		buttonLabel: 'Copy Windows path',
+		path: '%LOCALAPPDATA%\\CapCut\\User Data\\Projects\\com.lveditor.draft',
+		hint: 'Press Win + R, paste this path, and press Enter. Open the project folder and copy draft_content.json.',
+	},
+	{
+		id: 'macos-movies',
+		label: 'macOS Movies',
+		buttonLabel: 'Copy macOS Movies path',
+		path: '~/Movies/CapCut/User Data/Projects/com.lveditor.draft',
+		hint: 'In Finder press Command + Shift + G, paste this path, and look for draft_info.json.',
+	},
+	{
+		id: 'macos-app-support',
+		label: 'macOS App Support',
+		buttonLabel: 'Copy macOS App Support path',
+		path: '~/Library/Application Support/CapCut/User Data/Projects/com.lveditor.draft',
+		hint: 'Newer macOS installs keep drafts here. Press Command + Shift + G in Finder and look for draft_info.json.',
+	},
+];
 
 const checks: Record<string, { heading: string; points: string[] }> = {
  'assemblyai-json-to-srt': { heading: 'Check an AssemblyAI export', points: [
@@ -91,6 +115,49 @@ const guideExport = preset.guides?.length
 
 <BaseLayout preset={preset}>
 	<ConverterWorkbench preset={preset} />
+
+	{
+		preset.slug === 'capcut-json-to-srt' && (
+			<section
+				data-testid="capcut-path-helper"
+				aria-labelledby="capcut-paths-heading"
+				class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs space-y-4 min-w-0"
+			>
+				<div class="space-y-1 min-w-0">
+					<p class="text-xs font-mono font-semibold uppercase tracking-wider text-sky-700">
+						Local project folders
+					</p>
+					<h2 id="capcut-paths-heading" class="text-lg sm:text-xl font-bold text-slate-950">
+						Find draft_content.json or draft_info.json in one click
+					</h2>
+					<p class="text-sm text-slate-600 leading-relaxed break-words">
+						Copy the folder path for your operating system, paste it into File Explorer or Finder, and open the project folder. These buttons only copy the path text in your browser.
+					</p>
+				</div>
+				<ul class="grid grid-cols-1 gap-3 min-w-0">
+					{capcutPaths.map((item) => (
+						<li class="min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
+							<p class="text-sm font-semibold text-slate-950">{item.label}</p>
+							<code class="block max-w-full break-all rounded-lg bg-white border border-slate-200 px-3 py-2 font-mono text-xs text-slate-800">
+								{item.path}
+							</code>
+							<div class="flex flex-wrap items-center gap-2">
+								<button
+									type="button"
+									data-capcut-copy-path={item.path}
+									data-testid={`capcut-copy-${item.id}`}
+									class="min-h-11 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+								>
+									{item.buttonLabel}
+								</button>
+								<span class="text-xs text-slate-500 break-words">{item.hint}</span>
+							</div>
+						</li>
+					))}
+				</ul>
+			</section>
+		)
+	}
 
 	{
 		preset.guides?.map((guide) => (
@@ -217,4 +284,36 @@ const guideExport = preset.guides?.length
 			}
 		</dl>
 	</section>
+<script is:inline>
+	(function () {
+		var buttons = document.querySelectorAll('[data-capcut-copy-path]');
+		if (!buttons.length) return;
+		buttons.forEach(function (button) {
+			var originalLabel = button.textContent ? button.textContent.trim() : 'Copy path';
+			var timer = null;
+			button.addEventListener('click', function () {
+				var value = button.getAttribute('data-capcut-copy-path') || '';
+				var showState = function (label) {
+					button.textContent = label;
+					if (timer) clearTimeout(timer);
+					timer = setTimeout(function () {
+						button.textContent = originalLabel;
+					}, 1600);
+				};
+				if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+					navigator.clipboard.writeText(value).then(
+						function () {
+							showState('Copied');
+						},
+						function () {
+							showState('Copy failed');
+						},
+					);
+				} else {
+					showState('Copy unavailable');
+				}
+			});
+		});
+	})();
+</script>
 </BaseLayout>

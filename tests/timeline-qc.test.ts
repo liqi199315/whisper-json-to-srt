@@ -143,7 +143,7 @@ describe('timeline QC: reversed ranges, overlap, and empty segments', () => {
 	});
 
 	it('reports no false positives across every built-in sample dialect', () => {
-		const intentionalDefects = new Set<string>(['whisper-overlapping-cues']);
+		const intentionalDefects = new Set<string>(['whisper-overlapping-cues', 'whisper-hallucination-sample']);
 		for (const id of SAMPLE_ORDER) {
 			if (intentionalDefects.has(id)) continue;
 			const result = convertAsrJson(SAMPLE_PAYLOADS[id].json, BASE_OPTIONS);
@@ -179,6 +179,27 @@ describe('timeline QC: reversed ranges, overlap, and empty segments', () => {
 		expect(result.output).toContain('00:00:05,914 --> 00:00:12,000');
 		expect(result.output).toContain('00:00:13,100 --> 00:00:15,100');
 		expect(result.output).toContain('00:00:16,200 --> 00:00:17,200');
+	});
+
+	it('reports hallucination-sample repetition defects with overlap, reversed-range, and zero-duration warnings', () => {
+		const result = convertAsrJson(SAMPLE_PAYLOADS['whisper-hallucination-sample'].json, BASE_OPTIONS);
+		expect(result.ok).toBe(true);
+		if (!result.ok) return;
+
+		expect(result.parsed.dialect).toBe('openai-verbose-json');
+		expect(result.qc.status).toBe('warning');
+		expect(result.qc.warningCount).toBeGreaterThan(0);
+		expect(result.qc.omittedSegments).toBe(0);
+		expect(result.cues.filter((cue) => cue.lines.join(' ').includes('Thank you for watching.')).length).toBe(3);
+		const codes = result.qc.issues.map((issue) => `${issue.code}@${issue.scope}:${issue.index}`);
+		expect(codes).toContain('reversed-range@segment:5');
+		expect(codes).toContain('zero-duration@segment:6');
+		expect(codes).toContain('overlap@cue:2');
+		expect(codes).toContain('overlap@cue:3');
+		expect(codes).toContain('overlap@cue:4');
+		expect(codes).toContain('reversed-range@cue:5');
+		expect(codes).toContain('zero-duration@cue:6');
+		expect(result.qc.summary).toContain('Timeline QC:');
 	});
 
 	it('reports overlap and reversed-range without moving out-of-order Whisper cues', () => {

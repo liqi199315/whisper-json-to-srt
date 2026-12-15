@@ -65,12 +65,20 @@ const relatedTools = [
 ];
 
 const initialSampleActions = '2 to 10 tracks';
+const toolFeatures = [
+	'Merges 2 to 10 SRT or WebVTT tracks in one browser pass with Stacked, Interleave, and Sequential modes',
+	'Matches bilingual cues with a configurable overlap tolerance and reports per-cue drift and overlap in milliseconds',
+	'Displays a downloadable .qc.txt timeline report without writing QC comments into the merged subtitle file',
+	'Runs File.text() parsing and UTF-8 Blob export in local browser RAM with zero upload and no track or file size cap',
+];
 ---
 
 <BaseLayout
 	title="Merge SRT and VTT Subtitles Online | Dual-Language Subtitle Merger"
 	description="Merge 2 to 10 SRT or VTT subtitle tracks in your browser. Stack bilingual subtitles, interleave cues by time, or append tracks sequentially with drift and overlap QC. Zero upload and no file size cap."
 	canonicalPath="/merge-subtitles/"
+	isToolPage={true}
+	toolFeatures={toolFeatures}
 	faqs={faqs}
 >
 	<div class="space-y-6 sm:space-y-8 min-w-0">

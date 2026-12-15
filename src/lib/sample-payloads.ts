@@ -939,6 +939,64 @@ export const SAMPLE_PAYLOADS: Record<
 			2,
 		),
 	},
+	'whisper-hallucination-sample': {
+		label: 'Whisper hallucination and timestamp defects',
+		filename: 'whisper-hallucination-desync.json',
+		json: JSON.stringify(
+			{
+				task: 'transcribe',
+				language: 'english',
+				duration: 14.6,
+				text: 'Welcome to the final chapter of the workshop. Thank you for watching. Thank you for watching. Thank you for watching. This closing segment lists its end before its start. Zero duration marker after the silent gap.',
+				segments: [
+					{
+						id: 0,
+						seek: 0,
+						start: 0.32,
+						end: 3.48,
+						text: ' Welcome to the final chapter of the workshop.',
+					},
+					{
+						id: 1,
+						seek: 348,
+						start: 2.9,
+						end: 5.2,
+						text: ' Thank you for watching.',
+					},
+					{
+						id: 2,
+						seek: 520,
+						start: 4.7,
+						end: 6.9,
+						text: ' Thank you for watching.',
+					},
+					{
+						id: 3,
+						seek: 690,
+						start: 6.4,
+						end: 8.8,
+						text: ' Thank you for watching.',
+					},
+					{
+						id: 4,
+						seek: 880,
+						start: 12.6,
+						end: 9.4,
+						text: ' This closing segment lists its end before its start.',
+					},
+					{
+						id: 5,
+						seek: 1260,
+						start: 13.4,
+						end: 13.4,
+						text: ' Zero duration marker after the silent gap.',
+					},
+				],
+			},
+			null,
+			2,
+		),
+	},
 };
 
 export const SAMPLE_ORDER: SampleId[] = [
@@ -954,4 +1012,5 @@ export const SAMPLE_ORDER: SampleId[] = [
 	'capcut-draft',
 	'whisper-missing-word-timestamps',
 	'whisper-overlapping-cues',
+	'whisper-hallucination-sample',
 ];

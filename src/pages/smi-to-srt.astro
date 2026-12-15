@@ -78,12 +78,20 @@ and follow the promenade.`;
 
 const koreanSample = `<SYNC Start=1200><P Class=KRCC>항구의 오래된 산책로에
 오신 것을 환영합니다.</P></SYNC>`;
+const toolFeatures = [
+	'Converts SAMI .smi SYNC blocks plus SBV, LRC, ASS, SSA, TTML, DFXP, SRT, and WebVTT text into SubRip or WebVTT',
+	'Reads SYNC Start milliseconds, closes cues at the next marker, drops empty display-clearing blocks, and adds a short final cue tail',
+	'Preserves Korean, CJK, and full width caption characters while stripping SAMI styling tags',
+	'Runs locally in browser RAM with zero upload, no file size cap, and downloadable timeline QC reports',
+];
 ---
 
 <BaseLayout
 	title="SAMI (.smi) to SRT & VTT Converter | Browser-Local Caption Tool"
 	description="Convert SAMI .smi caption files into clean SRT or VTT cues in your browser. SYNC blocks, empty end markers, and Korean or CJK text stay on your device with zero upload."
 	canonicalPath="/smi-to-srt/"
+	isToolPage={true}
+	toolFeatures={toolFeatures}
 	faqs={faqs}
 >
 	<div class="space-y-8 min-w-0">
