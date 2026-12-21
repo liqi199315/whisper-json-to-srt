@@ -114,24 +114,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 		<section class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-4">
 			<h2 class="text-xl font-bold text-slate-950">
-				4. Cookies, Google AdSense, and Opt-Out Controls
+				4. Cookies, Advertising Status, and Opt-Out Controls
 			</h2>
 			<p class="text-sm sm:text-base text-slate-700 leading-relaxed">
-				The core subtitle converter sets zero functional or authentication cookies and does not use <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">localStorage</code> or <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">IndexedDB</code> to persist transcripts. When telemetry or advertising scripts load on the production site, the following third-party cookies and measurement tokens apply:
+				The core subtitle converter sets zero functional or authentication cookies and does not use <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">localStorage</code> or <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">IndexedDB</code> to persist transcripts. Production pages currently run <strong>ad-free</strong> (<code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">PUBLIC_ENABLE_ADSENSE</code> is disabled, so no Google AdSense script or advertising cookies load today):
 			</p>
 			<ul class="list-disc pl-5 space-y-2 text-sm text-slate-700 leading-relaxed">
 				<li>
 					<strong>Google Analytics 4:</strong> Sets first-party measurement cookies (<code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">_ga</code> and <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">_ga_*</code>) to distinguish aggregate visitor sessions. IP anonymization is enforced and advertising personalization is disabled for telemetry.
 				</li>
 				<li>
-					<strong>Google AdSense and DoubleClick:</strong> Google and third-party vendors use cookies (including the DoubleClick DART cookie) to serve ads based on prior visits to this website or other sites on the Internet. Google advertising cookie policies allow Google and its partners to serve targeted ads based on your visit history.
+					<strong>Google AdSense (currently off):</strong> While <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">jsontosrt.com</code> publishes a standard <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">/ads.txt</code> publisher record for future verification, Google AdSense ad scripts are not loaded on live pages and zero advertising or DoubleClick cookies are currently set.
 				</li>
 				<li>
-					<strong>European Consent (CMP / TCF v2.2):</strong> For visitors in the European Economic Area (EEA), United Kingdom, and Switzerland, Google AdSense requires an IAB TCF v2.2 certified Consent Management Platform. You can grant, customize, or revoke consent for personalized advertising cookies at any time through the on-site privacy settings or CMP prompt.
+					<strong>Future European Consent precondition (IAB TCF v2.2 / Google Funding Choices):</strong> If display advertising via Google AdSense is ever enabled on <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">jsontosrt.com</code> in the future, it will only be activated after a Google-certified IAB TCF v2.2 Consent Management Platform (such as Google Funding Choices) is live on the site for visitors in the European Economic Area (EEA), United Kingdom, and Switzerland. Once enabled, visitors will be able to grant, customize, or revoke consent for personalized advertising cookies through that CMP prompt before advertising scripts run.
 				</li>
 			</ul>
 			<p class="text-sm sm:text-base text-slate-700 leading-relaxed">
-				You can block, opt out of, or customize advertising cookies at any time with zero impact on subtitle converter functionality:
+				You can block, opt out of, or customize analytics and future advertising cookies at any time with zero impact on subtitle converter functionality:
 			</p>
 			<ul class="list-disc pl-5 space-y-2 text-sm text-slate-700 leading-relaxed">
 				<li>Manage Google ad personalization settings directly at <a href="https://www.google.com/settings/ads" rel="noopener noreferrer" class="text-sky-700 font-medium hover:underline">Google Ads Settings</a>.</li>
@@ -148,10 +148,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 			</h2>
 			<ul class="list-disc pl-5 space-y-2 text-sm text-slate-700 leading-relaxed">
 				<li>
-					<strong>European Economic Area and UK visitors (GDPR / UK GDPR):</strong> Because transcript conversion happens strictly on your own device, <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">jsontosrt.com</code> never acts as a processor or controller of personal data contained inside your audio transcripts. For email correspondence you initiate, we process your message to respond to your inquiry and delete support threads upon request. Third-party advertising partners process cookie data only subject to valid user consent collected through certified consent mechanisms.
+					<strong>European Economic Area and UK visitors (GDPR / UK GDPR):</strong> Because transcript conversion happens strictly on your own device, <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">jsontosrt.com</code> never acts as a processor or controller of personal data contained inside your audio transcripts. For email correspondence you initiate, we process your message to respond to your inquiry and delete support threads upon request. If third-party advertising is enabled in the future, advertising partners will process cookie data only subject to valid user consent collected through a certified IAB TCF v2.2 CMP.
 				</li>
 				<li>
-					<strong>California residents (CCPA / CPRA):</strong> We do not sell personal information as defined under California law. Where third-party advertising cookies constitute sharing for cross-context behavioral advertising under the CPRA, California residents have the right to opt out using the cookie opt-out links above or by broadcasting the Global Privacy Control (GPC) signal.
+					<strong>California residents (CCPA / CPRA):</strong> We do not sell personal information as defined under California law. If third-party advertising cookies are enabled in the future and constitute sharing for cross-context behavioral advertising under the CPRA, California residents will have the right to opt out using the cookie opt-out links above or by broadcasting the Global Privacy Control (GPC) signal.
 				</li>
 				<li>
 					<strong>Exercising your rights:</strong> To request access to or deletion of any email correspondence sent to us, or to ask a privacy question, contact <a href="mailto:hello@jsontosrt.com" class="font-mono font-semibold text-sky-800 underline underline-offset-4 break-words">hello@jsontosrt.com</a>. Also review our <a href="/about/" class="text-sky-800 font-medium underline underline-offset-4">About page</a> and <a href="/terms/" class="text-sky-800 font-medium underline underline-offset-4">Terms of Use</a>.

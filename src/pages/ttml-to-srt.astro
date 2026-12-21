@@ -100,90 +100,84 @@ const toolFeatures = [
 	toolFeatures={toolFeatures}
 	faqs={faqs}
 >
-	<div class="space-y-8 min-w-0">
+	<div class="space-y-6 sm:space-y-8 min-w-0">
 		<section
 			aria-labelledby="ttml-hero-heading"
-			class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-w-0"
+			class="space-y-2.5 min-w-0"
 		>
-			<div class="lg:col-span-7 space-y-3 min-w-0">
-				<div
-					class="inline-flex flex-wrap items-center gap-2 rounded-full bg-sky-50 border border-sky-200 px-3 py-1 text-xs font-medium text-sky-900"
-				>
-					<span>Zero server upload</span>
-					<span class="text-sky-400">/</span>
-					<span>No file size cap</span>
-					<span class="text-sky-400">/</span>
-					<span>Timeline QC on every export</span>
-				</div>
-				<h1
-					id="ttml-hero-heading"
-					class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-950 break-words"
-				>
-					TTML / DFXP to SRT &amp; VTT Converter (Plus SBV, LRC &amp; ASS)
-				</h1>
-				<p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl break-words">
-					Paste or drop a TTML or DFXP caption file and get a clean SubRip or WebVTT track in
-					the same tab. The workbench resolves clock, frame, and tick timestamps, strips styling
-					markup, and reflows every cue to your line width before export.
-				</p>
-				<p class="text-sm text-slate-600 leading-relaxed break-words">
-					The same input box also accepts SAMI, SBV, LRC, ASS, SSA, SRT, and WebVTT text, so a
-					mixed caption folder can be converted without switching pages.
-				</p>
-			</div>
-
-			<aside
-				aria-label="Quick technical specification"
-				class="lg:col-span-5 w-full min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs space-y-3"
+			<div
+				class="inline-flex flex-wrap items-center gap-2 rounded-full bg-sky-50 border border-sky-200 px-3 py-1 text-xs font-medium text-sky-900"
 			>
-				<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-					<h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">
-						Technical summary
-					</h2>
-					<span class="font-mono text-xs text-slate-500">/ttml-to-srt/</span>
-				</div>
-				<dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
-					<div class="min-w-0">
-						<dt class="font-semibold text-slate-900">Accepted text inputs</dt>
-						<dd class="text-slate-600 mt-0.5 break-words">
-							TTML, DFXP, SAMI, SBV, LRC, ASS, SSA, SRT, WebVTT
-						</dd>
-					</div>
-					<div class="min-w-0">
-						<dt class="font-semibold text-slate-900">Output formats</dt>
-						<dd class="text-slate-600 mt-0.5 break-words">
-							SubRip (.srt) and WebVTT (.vtt)
-						</dd>
-					</div>
-					<div class="min-w-0">
-						<dt class="font-semibold text-slate-900">Timing units</dt>
-						<dd class="text-slate-600 mt-0.5 break-words">
-							Clock time, frames at ttp:frameRate, ticks at ttp:tickRate
-						</dd>
-					</div>
-					<div class="min-w-0">
-						<dt class="font-semibold text-slate-900">Line control</dt>
-						<dd class="text-slate-600 mt-0.5 break-words">
-							8 to 84 chars per line, 1 or 2 lines per cue, millisecond offset
-						</dd>
-					</div>
-					<div class="min-w-0">
-						<dt class="font-semibold text-slate-900">Execution and privacy</dt>
-						<dd class="text-slate-600 mt-0.5 break-words">
-							File.text() in local tab memory, no upload, no file size cap
-						</dd>
-					</div>
-					<div class="min-w-0">
-						<dt class="font-semibold text-slate-900">Quality gates</dt>
-						<dd class="text-slate-600 mt-0.5 break-words">
-							Timeline QC summary, issue list, and .qc.txt report
-						</dd>
-					</div>
-				</dl>
-			</aside>
+				<span>Zero server upload</span>
+				<span class="text-sky-400">/</span>
+				<span>No file size cap</span>
+				<span class="text-sky-400">/</span>
+				<span>Timeline QC on every export</span>
+			</div>
+			<h1
+				id="ttml-hero-heading"
+				class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-950 break-words"
+			>
+				TTML / DFXP to SRT &amp; VTT Converter (Plus SBV, LRC &amp; ASS)
+			</h1>
+			<p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-4xl break-words">
+				Paste or drop a TTML or DFXP caption file (or SAMI, SBV, LRC, ASS, SSA, SRT, and WebVTT)
+				to convert clock, frame, and tick timestamps into clean SubRip or WebVTT cues locally in
+				your browser.
+			</p>
 		</section>
 
 		<RareFormatWorkbench defaultSample="ttml" />
+
+		<aside
+			aria-label="Quick technical specification"
+			class="w-full min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs space-y-3"
+		>
+			<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+				<h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+					Technical summary
+				</h2>
+				<span class="font-mono text-xs text-slate-500">/ttml-to-srt/</span>
+			</div>
+			<dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2.5 text-xs">
+				<div class="min-w-0">
+					<dt class="font-semibold text-slate-900">Accepted text inputs</dt>
+					<dd class="text-slate-600 mt-0.5 break-words">
+						TTML, DFXP, SAMI, SBV, LRC, ASS, SSA, SRT, WebVTT
+					</dd>
+				</div>
+				<div class="min-w-0">
+					<dt class="font-semibold text-slate-900">Output formats</dt>
+					<dd class="text-slate-600 mt-0.5 break-words">
+						SubRip (.srt) and WebVTT (.vtt)
+					</dd>
+				</div>
+				<div class="min-w-0">
+					<dt class="font-semibold text-slate-900">Timing units</dt>
+					<dd class="text-slate-600 mt-0.5 break-words">
+						Clock time, frames at ttp:frameRate, ticks at ttp:tickRate
+					</dd>
+				</div>
+				<div class="min-w-0">
+					<dt class="font-semibold text-slate-900">Line control</dt>
+					<dd class="text-slate-600 mt-0.5 break-words">
+						8 to 84 chars per line, 1 or 2 lines per cue, millisecond offset
+					</dd>
+				</div>
+				<div class="min-w-0">
+					<dt class="font-semibold text-slate-900">Execution and privacy</dt>
+					<dd class="text-slate-600 mt-0.5 break-words">
+						File.text() in local tab memory, no upload, no file size cap
+					</dd>
+				</div>
+				<div class="min-w-0">
+					<dt class="font-semibold text-slate-900">Quality gates</dt>
+					<dd class="text-slate-600 mt-0.5 break-words">
+						Timeline QC summary, issue list, and .qc.txt report
+					</dd>
+				</div>
+			</dl>
+		</aside>
 
 		<section
 			aria-labelledby="ttml-timing-heading"
@@ -241,6 +235,26 @@ const toolFeatures = [
 					</p>
 					<pre class="max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-900"><code>{ttmlOutputSample}</code></pre>
 				</div>
+			</div>
+
+			<div class="rounded-xl border border-sky-200 bg-sky-50/60 p-4 space-y-2 min-w-0">
+				<h3 class="text-sm font-bold text-slate-950">
+					Netflix IMSC1 and YouTube TTML example notes
+				</h3>
+				<p class="text-xs sm:text-sm text-slate-700 leading-relaxed break-words">
+					<strong>Netflix IMSC1 / DFXP deliverables</strong> commonly declare
+					<code class="font-mono text-xs bg-white px-1 py-0.5 rounded border border-sky-200">ttp:tickRate="10000000"</code>
+					with tick timestamps such as
+					<code class="font-mono text-xs bg-white px-1 py-0.5 rounded border border-sky-200">begin="12500000t" end="38000000t"</code>
+					(1.25s to 3.80s) or frame timecodes at
+					<code class="font-mono text-xs bg-white px-1 py-0.5 rounded border border-sky-200">ttp:frameRate="24"</code>.
+					<strong>YouTube TTML XML tracks</strong> typically use clock or millisecond offsets such as
+					<code class="font-mono text-xs bg-white px-1 py-0.5 rounded border border-sky-200">&lt;p begin="00:00:02.400" dur="00:00:03.100"&gt;</code>
+					with inline <code class="font-mono text-xs bg-white px-1 py-0.5 rounded border border-sky-200">&lt;span&gt;</code>
+					and <code class="font-mono text-xs bg-white px-1 py-0.5 rounded border border-sky-200">&lt;br/&gt;</code>
+					tags. Both dialects can be pasted or dropped directly above: styling attributes are removed,
+					line breaks are preserved, and every cue is checked by the built-in Timeline QC panel.
+				</p>
 			</div>
 		</section>
 
