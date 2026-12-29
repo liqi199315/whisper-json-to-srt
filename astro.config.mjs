@@ -11,6 +11,10 @@ export default defineConfig({
 	integrations: [
 		sitemap({
 			filter: (page) => !page.endsWith('/404/'),
+			serialize(item) {
+				item.lastmod = '2026-12-29T00:00:00.000Z';
+				return item;
+			},
 		}),
 	],
 	vite: {

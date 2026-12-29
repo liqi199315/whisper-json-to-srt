@@ -143,6 +143,7 @@ const initialWarnings = initialResult.ok ? initialResult.warnings.slice(0, 3) : 
 				</span>
 				<input
 					type="file"
+					data-clarity-mask="true"
 					data-testid="rare-file-upload"
 					accept=".ttml,.xml,.dfxp,.smi,.sami,.sbv,.lrc,.ass,.ssa,.srt,.vtt,text/plain"
 					class="sr-only"
@@ -155,6 +156,7 @@ const initialWarnings = initialResult.ok ? initialResult.warnings.slice(0, 3) : 
 
 			<textarea
 				id="rare-input"
+				data-clarity-mask="true"
 				data-testid="rare-input"
 				rows="12"
 				spellcheck="false"
@@ -301,6 +303,7 @@ const initialWarnings = initialResult.ok ? initialResult.warnings.slice(0, 3) : 
 				</span>
 			</div>
 			<ul
+				data-clarity-mask="true"
 				data-testid="rare-qc-issues"
 				class="space-y-1 text-xs leading-relaxed list-disc pl-5 break-words"
 			>
@@ -373,6 +376,7 @@ const initialWarnings = initialResult.ok ? initialResult.warnings.slice(0, 3) : 
 		></p>
 		<textarea
 			id="rare-output"
+			data-clarity-mask="true"
 			data-testid="rare-output"
 			rows="14"
 			readonly

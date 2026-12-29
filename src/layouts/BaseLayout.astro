@@ -30,6 +30,167 @@ const siteOrigin = (Astro.site?.toString() ?? 'https://jsontosrt.com').replace(/
 const rawPath = preset?.path ?? canonicalPath ?? Astro.url.pathname;
 const normalizedPath = rawPath === '/' ? '/' : `/${rawPath.replace(/^\/+|\/+$/g, '')}/`;
 const canonicalUrl = new URL(normalizedPath, `${siteOrigin}/`).toString();
+
+const PRIMARY_HEADER_LINKS = [
+	{ path: '/', navLabel: 'JSON to SRT', tag: '.srt' },
+	{ path: '/whisper-verbose-json-to-srt/', navLabel: 'Whisper', tag: '.srt' },
+	{ path: '/whisperx-diarized-json-to-srt/', navLabel: 'WhisperX', tag: 'spk' },
+	{ path: '/capcut-json-to-srt/', navLabel: 'CapCut', tag: 'draft' },
+	{ path: '/premiere-pro-srt-import/', navLabel: 'Premiere Fix', tag: 'fix' },
+	{ path: '/merge-subtitles/', navLabel: 'Merge SRT', tag: '2-10' },
+	{ path: '/ttml-to-srt/', navLabel: 'TTML to SRT', tag: '.ttml' },
+];
+
+const RELATED_BY_PATH: Record<string, string[]> = {
+	'/whisper-verbose-json-to-srt/': [
+		'/whisper-json-to-vtt/',
+		'/whisperx-diarized-json-to-srt/',
+		'/whisper-cpp-json-to-srt/',
+		'/faster-whisper-srt/',
+		'/',
+	],
+	'/whisper-json-to-vtt/': [
+		'/whisper-verbose-json-to-srt/',
+		'/whisperx-diarized-json-to-srt/',
+		'/whisper-cpp-json-to-srt/',
+		'/faster-whisper-srt/',
+		'/',
+	],
+	'/whisperx-diarized-json-to-srt/': [
+		'/whisper-verbose-json-to-srt/',
+		'/whisper-json-to-vtt/',
+		'/gpt-4o-transcribe-diarize-srt/',
+		'/whisper-cpp-json-to-srt/',
+		'/',
+	],
+	'/whisper-cpp-json-to-srt/': [
+		'/whisper-verbose-json-to-srt/',
+		'/faster-whisper-srt/',
+		'/whisper-json-to-vtt/',
+		'/whisperx-diarized-json-to-srt/',
+		'/',
+	],
+	'/faster-whisper-srt/': [
+		'/whisper-verbose-json-to-srt/',
+		'/whisper-cpp-json-to-srt/',
+		'/whisper-json-to-vtt/',
+		'/gpt-4o-transcribe-diarize-srt/',
+		'/',
+	],
+	'/gpt-4o-transcribe-diarize-srt/': [
+		'/whisperx-diarized-json-to-srt/',
+		'/whisper-verbose-json-to-srt/',
+		'/faster-whisper-srt/',
+		'/whisper-json-to-vtt/',
+		'/',
+	],
+	'/whisper-hallucination-timestamp-desync/': [
+		'/whisper-json-missing-word-timestamps/',
+		'/whisper-overlapping-out-of-order-cues/',
+		'/broadcast-subtitle-qc-standards/',
+		'/whisper-verbose-json-to-srt/',
+		'/',
+	],
+	'/whisper-json-missing-word-timestamps/': [
+		'/whisper-hallucination-timestamp-desync/',
+		'/whisper-overlapping-out-of-order-cues/',
+		'/broadcast-subtitle-qc-standards/',
+		'/whisper-verbose-json-to-srt/',
+		'/',
+	],
+	'/whisper-overlapping-out-of-order-cues/': [
+		'/whisper-hallucination-timestamp-desync/',
+		'/whisper-json-missing-word-timestamps/',
+		'/broadcast-subtitle-qc-standards/',
+		'/whisper-verbose-json-to-srt/',
+		'/',
+	],
+	'/broadcast-subtitle-qc-standards/': [
+		'/whisper-hallucination-timestamp-desync/',
+		'/whisper-json-missing-word-timestamps/',
+		'/whisper-overlapping-out-of-order-cues/',
+		'/whisper-verbose-json-to-srt/',
+		'/',
+	],
+	'/deepgram-json-to-srt/': [
+		'/assemblyai-json-to-srt/',
+		'/aws-transcribe-json-to-srt/',
+		'/elevenlabs-scribe-json-to-srt/',
+		'/srt-to-json/',
+		'/',
+	],
+	'/assemblyai-json-to-srt/': [
+		'/deepgram-json-to-srt/',
+		'/aws-transcribe-json-to-srt/',
+		'/elevenlabs-scribe-json-to-srt/',
+		'/srt-to-json/',
+		'/',
+	],
+	'/aws-transcribe-json-to-srt/': [
+		'/deepgram-json-to-srt/',
+		'/assemblyai-json-to-srt/',
+		'/elevenlabs-scribe-json-to-srt/',
+		'/srt-to-json/',
+		'/',
+	],
+	'/elevenlabs-scribe-json-to-srt/': [
+		'/deepgram-json-to-srt/',
+		'/assemblyai-json-to-srt/',
+		'/aws-transcribe-json-to-srt/',
+		'/srt-to-json/',
+		'/',
+	],
+	'/capcut-json-to-srt/': [
+		'/premiere-pro-srt-import/',
+		'/davinci-resolve-subtitle-import-error/',
+		'/short-video-caption-splitter/',
+		'/fix-subtitle-encoding/',
+		'/',
+	],
+	'/premiere-pro-srt-import/': [
+		'/capcut-json-to-srt/',
+		'/davinci-resolve-subtitle-import-error/',
+		'/short-video-caption-splitter/',
+		'/fix-subtitle-encoding/',
+		'/',
+	],
+	'/davinci-resolve-subtitle-import-error/': [
+		'/premiere-pro-srt-import/',
+		'/capcut-json-to-srt/',
+		'/short-video-caption-splitter/',
+		'/fix-subtitle-encoding/',
+		'/',
+	],
+	'/short-video-caption-splitter/': [
+		'/capcut-json-to-srt/',
+		'/premiere-pro-srt-import/',
+		'/davinci-resolve-subtitle-import-error/',
+		'/fix-subtitle-encoding/',
+		'/',
+	],
+	'/merge-subtitles/': ['/fix-subtitle-encoding/', '/srt-to-json/', '/ttml-to-srt/', '/smi-to-srt/', '/'],
+	'/fix-subtitle-encoding/': ['/merge-subtitles/', '/srt-to-json/', '/ttml-to-srt/', '/smi-to-srt/', '/'],
+	'/srt-to-json/': ['/merge-subtitles/', '/fix-subtitle-encoding/', '/ttml-to-srt/', '/smi-to-srt/', '/'],
+	'/ttml-to-srt/': ['/smi-to-srt/', '/merge-subtitles/', '/fix-subtitle-encoding/', '/srt-to-json/', '/'],
+	'/smi-to-srt/': ['/ttml-to-srt/', '/merge-subtitles/', '/fix-subtitle-encoding/', '/srt-to-json/', '/'],
+};
+
+function labelForPath(path: string): string {
+	if (path === '/') return 'JSON to SRT';
+	const preset = ROUTE_PRESETS.find((route) => route.path === path);
+	if (preset) return preset.navLabel;
+	const tool = UTILITY_TOOL_LINKS.find((item) => item.path === path);
+	return tool?.navLabel ?? path;
+}
+
+const relatedLinks = (
+	RELATED_BY_PATH[normalizedPath] ?? [
+		'/',
+		'/whisper-verbose-json-to-srt/',
+		'/capcut-json-to-srt/',
+		'/merge-subtitles/',
+	]
+).map((path) => ({ path, navLabel: labelForPath(path) }));
 const ogImageUrl = `${siteOrigin}/og-image.png`;
 
 const pageTitle = preset?.seoTitle ?? title ?? 'JSON to SRT | Local Whisper Subtitle Converter';
@@ -126,7 +287,7 @@ const webApplicationNode = showWebApplication
 	applicationCategory: 'MultimediaApplication',
 	operatingSystem: 'Any modern desktop or mobile browser',
 	isAccessibleForFree: true,
-	dateModified: '2026-12-21',
+	dateModified: '2026-12-29',
 	publisher: {
 		'@id': `${siteOrigin}/#organization`,
 	},
@@ -173,7 +334,7 @@ const jsonLdGraph = {
 
 const jsonLdSerialized = JSON.stringify(jsonLdGraph).replace(/</g, '\\u003c');
 const ga4MeasurementId = (import.meta.env.PUBLIC_GA4_MEASUREMENT_ID ?? '').trim();
-const clarityProjectId = (import.meta.env.PUBLIC_CLARITY_PROJECT_ID ?? '').trim();
+const clarityProjectId = (import.meta.env.PUBLIC_CLARITY_PROJECT_ID || '100q4rifnid').trim();
 const adsenseClientId = 'ca-pub-9938576884024908';
 const enableAdsense = (import.meta.env.PUBLIC_ENABLE_ADSENSE ?? '').trim().toLowerCase() === 'true';
 const adsenseScriptUrl = enableAdsense
@@ -406,11 +567,11 @@ const adsenseScriptUrl = enableAdsense
 							class="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] max-h-[calc(100vh-5rem)] overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-2 shadow-lg z-40 space-y-1"
 						>
 							{
-								ROUTE_PRESETS.map((route) => {
-									const isActive = route.path === normalizedPath;
+								PRIMARY_HEADER_LINKS.map((link) => {
+									const isActive = link.path === normalizedPath;
 									return (
 										<a
-											href={route.path}
+											href={link.path}
 											aria-current={isActive ? 'page' : undefined}
 											class:list={[
 												'flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition-colors',
@@ -419,51 +580,25 @@ const adsenseScriptUrl = enableAdsense
 													: 'text-slate-700 hover:bg-slate-100 hover:text-slate-950',
 											]}
 										>
-											<span>{route.navLabel}</span>
+											<span>{link.navLabel}</span>
 											<span
 												class:list={[
 													'font-mono text-[10px] uppercase',
 													isActive ? 'text-sky-300' : 'text-slate-400',
 												]}
 											>
-												.{route.defaultOptions.format}
+												{link.tag}
 											</span>
 										</a>
 									);
 								})
 							}
-							<div class="border-t border-slate-200 pt-1.5 mt-1.5 space-y-0.5">
-								<p class="px-3 pt-0.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-									Subtitle Utilities
-								</p>
-								{
-									UTILITY_TOOL_LINKS.map((tool) => {
-										const isActive = tool.path === normalizedPath;
-										return (
-											<a
-												href={tool.path}
-												aria-current={isActive ? 'page' : undefined}
-												class:list={[
-													'flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors',
-													isActive
-														? 'bg-sky-600 text-white'
-														: 'text-slate-700 hover:bg-sky-50 hover:text-sky-900',
-												]}
-											>
-												<span class="break-words">{tool.navLabel}</span>
-												<span
-													class:list={[
-														'shrink-0 font-mono text-[10px] uppercase',
-														isActive ? 'text-sky-100' : 'text-slate-400',
-													]}
-												>
-													{tool.shortTag}
-												</span>
-											</a>
-										);
-									})
-								}
-							</div>
+							<a
+								href="/#all-tools"
+								class="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold text-sky-800 hover:bg-sky-50"
+							>
+								All 24 Tools
+							</a>
 							<div class="border-t border-slate-100 pt-1 mt-1 flex items-center justify-between px-2 py-1 text-[11px] text-slate-500">
 								<a href="/about/" class="hover:text-slate-900">About</a>
 								<a href="/privacy/" class="hover:text-slate-900">Privacy</a>
@@ -475,11 +610,11 @@ const adsenseScriptUrl = enableAdsense
 
 				<nav aria-label="Subtitle converter presets" class="hidden md:flex flex-wrap items-center gap-1">
 					{
-						ROUTE_PRESETS.map((route) => {
-							const isActive = route.path === normalizedPath;
+						PRIMARY_HEADER_LINKS.map((link) => {
+							const isActive = link.path === normalizedPath;
 							return (
 								<a
-									href={route.path}
+									href={link.path}
 									aria-current={isActive ? 'page' : undefined}
 									class:list={[
 										'px-3 py-1.5 rounded-full text-xs font-medium transition-colors',
@@ -488,31 +623,17 @@ const adsenseScriptUrl = enableAdsense
 											: 'text-slate-600 hover:text-slate-950 hover:bg-slate-100',
 									]}
 								>
-									{route.navLabel}
+									{link.navLabel}
 								</a>
 							);
 						})
 					}
-					<span class="hidden md:inline-block h-4 w-px bg-slate-200 mx-1" aria-hidden="true"></span>
-					{
-						UTILITY_TOOL_LINKS.map((tool) => {
-							const isActive = tool.path === normalizedPath;
-							return (
-								<a
-									href={tool.path}
-									aria-current={isActive ? 'page' : undefined}
-									class:list={[
-										'px-3 py-1.5 rounded-full text-xs font-medium border transition-colors',
-										isActive
-											? 'bg-sky-600 border-sky-600 text-white shadow-2xs'
-											: 'border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100 hover:text-sky-950',
-									]}
-								>
-									{tool.navLabel}
-								</a>
-							);
-						})
-					}
+					<a
+						href="/#all-tools"
+						class="px-3 py-1.5 rounded-full text-xs font-semibold text-sky-800 hover:bg-sky-50"
+					>
+						All 24 Tools
+					</a>
 				</nav>
 			</div>
 		</header>
@@ -549,10 +670,23 @@ const adsenseScriptUrl = enableAdsense
 							</div>
 							<dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
 								<div>
-									<dt class="font-semibold text-slate-900">Supported ASR JSON</dt>
-									<dd class="text-slate-600 mt-0.5">
-										Whisper, diarized_json, whisper.cpp, Deepgram, AssemblyAI, plain CapCut drafts
-									</dd>
+									{
+										normalizedPath === '/' ? (
+											<>
+												<dt class="font-semibold text-slate-900">Supported ASR JSON</dt>
+												<dd class="text-slate-600 mt-0.5">
+													Whisper, diarized_json, whisper.cpp, Deepgram, AssemblyAI, plain CapCut drafts
+												</dd>
+											</>
+										) : (
+											<>
+												<dt class="font-semibold text-slate-900">Target Workflow</dt>
+												<dd class="text-slate-600 mt-0.5">
+													{preset.navLabel} ({preset.primaryKeyword})
+												</dd>
+											</>
+										)
+									}
 								</div>
 								<div>
 									<dt class="font-semibold text-slate-900">Active Preset Output</dt>
@@ -584,7 +718,7 @@ const adsenseScriptUrl = enableAdsense
 			<slot />
 
 			{
-				preset && (
+				preset && normalizedPath === '/' && (
 					<section
 						aria-labelledby="comparison-heading"
 						class="rounded-xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs space-y-4"
@@ -674,7 +808,7 @@ const adsenseScriptUrl = enableAdsense
 			}
 		</main>
 
-		<footer class="border-t border-slate-200 bg-white mt-12">
+		<footer id="all-tools" class="border-t border-slate-200 bg-white mt-12">
 			<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-12 gap-8 text-xs text-slate-600">
 				<div class="md:col-span-3 space-y-2.5 min-w-0">
 					<div class="flex items-center gap-2">
@@ -684,53 +818,83 @@ const adsenseScriptUrl = enableAdsense
 						<p class="font-bold text-sm text-slate-950">JSON to SRT</p>
 					</div>
 					<p class="leading-relaxed">
-						Browser-local subtitle converter for OpenAI Whisper, WhisperX, whisper.cpp, Deepgram Nova, and AssemblyAI JSON files. Zero uploads, zero accounts, and no file size caps.
+						{
+							normalizedPath === '/'
+								? 'Browser-local subtitle converter for OpenAI Whisper, WhisperX, whisper.cpp, Deepgram Nova, and AssemblyAI JSON files. Zero uploads, zero accounts, and no file size caps.'
+								: '100% browser-local subtitle conversion and timeline QC tools. Zero uploads, zero accounts, and no file size caps.'
+						}
 					</p>
 					<p class="text-slate-500">
 						Independent utility; not affiliated with OpenAI, Deepgram, or AssemblyAI.
 					</p>
 				</div>
 
-				<div class="md:col-span-3 space-y-2.5 min-w-0">
-					<p class="font-semibold uppercase tracking-wider text-[11px] text-slate-900">
-						Converter Presets
-					</p>
-					<ul class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-1.5">
-						{
-							ROUTE_PRESETS.map((route) => (
-								<li>
-									<a
-										href={route.path}
-										class="break-words hover:text-slate-950 underline-offset-4 hover:underline"
-									>
-										{route.navLabel}
-									</a>
-								</li>
-							))
-						}
-					</ul>
-				</div>
+				{
+					normalizedPath === '/' ? (
+						<>
+							<div class="md:col-span-3 space-y-2.5 min-w-0">
+								<p class="font-semibold uppercase tracking-wider text-[11px] text-slate-900">
+									Converter Presets
+								</p>
+								<ul class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-1.5">
+									{
+										ROUTE_PRESETS.map((route) => (
+											<li>
+												<a
+													href={route.path}
+													class="break-words hover:text-slate-950 underline-offset-4 hover:underline"
+												>
+													{route.navLabel}
+												</a>
+											</li>
+										))
+									}
+								</ul>
+							</div>
 
-				<div class="md:col-span-3 space-y-2.5 min-w-0">
-					<p class="font-semibold uppercase tracking-wider text-[11px] text-slate-900">
-						Subtitle Utilities
-					</p>
-					<ul class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-1.5">
-						{
-							UTILITY_TOOL_LINKS.map((tool) => (
-								<li class="min-w-0">
-									<a
-										href={tool.path}
-										class="break-words hover:text-slate-950 underline-offset-4 hover:underline"
-									>
-										{tool.navLabel}
-									</a>
-									<span class="ml-1.5 font-mono text-[10px] text-slate-400">{tool.shortTag}</span>
-								</li>
-							))
-						}
-					</ul>
-				</div>
+							<div class="md:col-span-3 space-y-2.5 min-w-0">
+								<p class="font-semibold uppercase tracking-wider text-[11px] text-slate-900">
+									Subtitle Utilities
+								</p>
+								<ul class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-1.5">
+									{
+										UTILITY_TOOL_LINKS.map((tool) => (
+											<li class="min-w-0">
+												<a
+													href={tool.path}
+													class="break-words hover:text-slate-950 underline-offset-4 hover:underline"
+												>
+													{tool.navLabel}
+												</a>
+												<span class="ml-1.5 font-mono text-[10px] text-slate-400">{tool.shortTag}</span>
+											</li>
+										))
+									}
+								</ul>
+							</div>
+						</>
+					) : (
+						<div class="md:col-span-6 space-y-2.5 min-w-0">
+							<p class="font-semibold uppercase tracking-wider text-[11px] text-slate-900">
+								Related Tools
+							</p>
+							<ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+								{
+									relatedLinks.map((link) => (
+										<li>
+											<a
+												href={link.path}
+												class="break-words hover:text-slate-950 underline-offset-4 hover:underline"
+											>
+												{link.navLabel}
+											</a>
+										</li>
+									))
+								}
+							</ul>
+						</div>
+					)
+				}
 
 				<div class="md:col-span-3 space-y-2.5 min-w-0">
 					<p class="font-semibold uppercase tracking-wider text-[11px] text-slate-900">

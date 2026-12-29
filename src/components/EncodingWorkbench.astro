@@ -97,6 +97,7 @@ const initialSampleLabel = initialSample.description.replace(/\.$/, '');
 		>
 			<input
 				id="encoding-file-upload"
+				data-clarity-mask="true"
 				data-testid="encoding-file-upload"
 				type="file"
 				accept=".srt,.vtt,.ass,.ssa,.smi,.txt"
@@ -248,6 +249,7 @@ const initialSampleLabel = initialSample.description.replace(/\.$/, '');
 
 		<div class="overflow-x-auto rounded-xl border border-slate-200">
 			<table
+				data-clarity-mask="true"
 				data-testid="encoding-preview-table"
 				class="w-full min-w-[40rem] text-left border-collapse text-xs"
 			>
@@ -320,11 +322,11 @@ const initialSampleLabel = initialSample.description.replace(/\.$/, '');
 				Errors: {initialQc.errorCount}, warnings: {initialQc.warningCount}, cues reviewed: {initialQc.emittedCues}
 			</p>
 			{initialQcIssues.length === 0 ? (
-				<ul data-testid="encoding-qc-issues" class="list-disc pl-4 space-y-1 text-[11px] leading-relaxed break-words">
+				<ul data-clarity-mask="true" data-testid="encoding-qc-issues" class="list-disc pl-4 space-y-1 text-[11px] leading-relaxed break-words">
 					<li data-qc-code="clean" class="list-none pl-0">No timeline QC issues detected after decoding.</li>
 				</ul>
 			) : (
-				<ul data-testid="encoding-qc-issues" class="list-disc pl-4 space-y-1 text-[11px] leading-relaxed break-words">
+				<ul data-clarity-mask="true" data-testid="encoding-qc-issues" class="list-disc pl-4 space-y-1 text-[11px] leading-relaxed break-words">
 					{initialQcIssues.map((issue) => (
 						<li data-qc-code={issue.code} data-qc-scope={issue.scope} data-qc-index={issue.index}>
 							[{issue.code}] {issue.message}
@@ -377,6 +379,7 @@ const initialSampleLabel = initialSample.description.replace(/\.$/, '');
 
 			<textarea
 				id="encoding-output"
+				data-clarity-mask="true"
 				data-testid="encoding-output"
 				rows="14"
 				readonly

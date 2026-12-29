@@ -53,6 +53,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 			<p class="text-sm sm:text-base text-slate-700 leading-relaxed">
 				On the live production domain, we use Google Analytics 4 (GA4) with IP anonymization enabled (<code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">anonymize_ip: true</code>) and Google Signals advertising personalization disabled to understand aggregate tool usage and search performance.
 			</p>
+			<p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+				The live site also loads Microsoft Clarity for anonymized session diagnostics. Clarity is set to Strict masking, and every subtitle input, file picker, output box, and QC list is marked <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">data-clarity-mask="true"</code> so transcript text and filenames are not recorded in session playback. Localhost previews do not load Clarity.
+			</p>
 			<div class="overflow-x-auto rounded-xl border border-slate-200">
 				<table class="w-full text-left border-collapse text-xs sm:text-sm">
 					<thead>
